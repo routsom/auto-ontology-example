@@ -1,0 +1,201 @@
+# NOTES
+
+Working notes for the auto-ontology-example. Decisions, deviations from
+`CLAUDE.md`, and every change to the questions or the ontology go here.
+
+## Pinned version
+
+| What | Value |
+|---|---|
+| Repo | https://github.com/NVIDIA/auto-ontology (Apache 2.0) |
+| Tag | `v1.3.0` (lightweight tag) |
+| Commit | `25318762ed36b717b4d87a6826e09ea42fccef3f` |
+| Release published | 2026-11-24T14:56:31Z ("Auto Ontology 1.3.0") |
+| Commit date | 2026-11-23 07:46:03 -0600 |
+| MCP server | `mcp/` subdirectory of the same commit |
+| DuckDB in the NVIDIA image | 1.5.5 (from `uv.lock`) |
+
+`scripts/fetch_nvidia.sh` will clone that tag into `vendor/` and fail if the
+checked-out commit is not the one above.
+
+## Docs read (at the pinned commit)
+
+`README.md`, `DEPLOYMENT.md`, `.env.example`, `docs/mcp.md`,
+`docs/connections.md`, `docker-compose.yml`,
+`skills/nvidia-ontology-setup/SKILL.md`, the query skill's flow, and the parts
+of the source that decide model, connector and MCP-auth behaviour
+(`auto_ontology/utils/llm_invoke.py`, `auto_ontology/utils/rerank.py`,
+`auto_ontology/connectors/duckdb.py`, `mcp/auto_ontology_mcp/server.py`).
+
+## Install route
+
+**Docker Compose from the pinned checkout**, plus the MCP server run from the
+same checkout on the host.
+
+- Helm is the "official" install per the setup skill, but it needs a
+  Kubernetes cluster, which adds nothing to a one-machine example. Compose
+  runs the same stack (the setup skill says so).
+- Compose builds the backend and frontend images from `vendor/auto-ontology`
+  at the pinned tag, so the images match the commit above.
+- The MCP server is **not** part of `docker-compose.yml`. It runs on the host
+  with `uv run` from `vendor/auto-ontology/mcp`, not `uvx --from git+...`,
+  so it is pinned to the same commit.
+- The NVIDIA compose file is used as-is. Our own `compose.local.yml` is layered
+  on top with `-f` and only:
+  1. rebinds every published port to `127.0.0.1` (see "Differences" below),
+  2. disables `pgadmin` (not needed, and its image is `latest`, unpinned),
+  3. mounts `data/` read-only into the backend and ingestion containers at
+     `/data`, so `CONNECTION_STRINGS=duckdb:///data/northwind.duckdb`.
+- The DuckDB connector opens files with `read_only=True` by default, so the
+  container and our eval checker can hold the file at the same time.
+- `data/generate.py` will pin `duckdb==1.5.5` so the file format matches what
+  the container reads.
+- Host: macOS 13, Intel i7, 16 GB RAM, Docker through Colima (currently not
+  running). Colima's default VM (2 CPU, 2 GB) is too small to build and run
+  the stack; plan for `colima start --cpu 4 --memory 8`.
+- Our Python tooling: `uv`, Python 3.12 (the NVIDIA backend needs `>=3.12,<3.14`;
+  the host default is 3.14).
+
+## Model endpoint
+
+Auto Ontology has four model roles (`REASONING`, `NON_REASONING`, `EMBED`,
+`RERANK`), each a triplet `<ROLE>_ENDPOINT` / `_API_KEY` / `_MODEL`, falling
+back to `DEFAULT_MODELS_*`. Any OpenAI-compatible endpoint can be configured.
+What the code actually does with that:
+
+- A model name starting `openai/`, `azure/` or `aws/` goes through LangChain
+  `ChatOpenAI` **with the temperature deliberately not sent** (provider default
+  applies). Every other name goes through `ChatNVIDIA` at `temperature=0.0`.
+- `EMBED` must be the same model for ingest and query.
+- `RERANK` speaks NVIDIA NIM's `/reranking` schema or a `/rerank` schema. It is
+  used only during compilation to pick the owner of bridge-table SQL
+  attributes, and falls back to "first term" if it fails.
+- Structured output is required.
+
+**Plan: NVIDIA's hosted endpoint (build.nvidia.com) for all four roles, and the
+same model for both eval arms.**
+
+- Model under test: `nvidia/nemotron-3.5-lightning-30b-a3b` (the default
+  `REASONING` model), at `temperature=0`.
+- Schema-only arm: that model, called directly.
+- Ontology arm: that model as the outer agent with MCP tools, and the same model
+  inside Auto Ontology as `REASONING` / `NON_REASONING`. This keeps "same model"
+  true end to end. Mixing models (for example Claude outside, Nemotron inside)
+  would make it impossible to say whether the ontology or the model made the
+  difference.
+- Embedding: `nvidia/nemotron-3.5-embed-1b`. Rerank: `nvidia/nemotron-3.5-rerank-8b`.
+
+Alternatives considered:
+
+- **Local (Ollama).** Ollama is installed, but a 30B reasoning model on a 16 GB
+  Intel CPU with no GPU, driving many sequential calls per question, is not
+  practical. Embeddings alone could run locally, but that would not avoid the
+  hosted call for the reasoning model, so it buys nothing.
+- **Another OpenAI-compatible provider** via the `openai/` prefix. Works, but
+  Auto Ontology then cannot fix the temperature, while the baseline arm can.
+  That breaks "same settings" between arms. Usable only if we accept and
+  document that difference.
+
+**Needs your approval (ground rule 8):** this route sends the synthetic schema,
+profiled column values and sample rows to NVIDIA's hosted API. The data is
+synthetic, but it is still a hosted service. It also needs an `nvapi-` key in
+`.env`, which you add yourself; I will not ask for it in chat.
+
+KumoRFM stays off: `KUMO_RFM_API_URL` and `KUMO_RFM_API_KEY` are left unset,
+which disables the predictive branch at startup.
+
+## How the eval reaches the ontology (MCP)
+
+- The MCP server exposes `check_readiness`, `search_terms`, `get_term`,
+  `get_term_columns`, `get_term_sql_attributes`, `get_sql_attribute`,
+  `describe_table`, `check_answerable` and `ask_question`. All read-only.
+- **Auth is OAuth only.** The server takes a bearer token that Auto Ontology
+  issued after a user signed in, and strips any `x-api-key`. The docs say
+  "there is no way to configure a token for the server itself."
+- A scripted eval therefore has to complete that OAuth flow itself. Plan for
+  Phase 3: a small `eval/mcp_auth.py` that signs in as the local admin from
+  `.env`, registers a client dynamically, runs the authorization-code + PKCE
+  flow against `localhost:3000`, and hands the bearer token to the MCP client.
+  Everything stays on localhost. If that flow turns out to need a real browser
+  session, the fallback is a one-time manual sign-in whose token the harness
+  reuses, which I would document.
+- The ontology-arm agent sees only the question and the MCP tools. It ends by
+  returning the same structured result as the baseline: either SQL or a
+  refusal. The SQL it returns (usually the one `ask_question` ran) is what the
+  checker executes.
+
+## Eval design decisions (to confirm in Phase 1 and 2)
+
+- **Explicit periods in questions.** Questions name the period ("June 2026",
+  "Q3 2026") instead of "last June". `ask_question` takes no reference date, so
+  relative dates would make the gold answer depend on when the run happened.
+  The example question shapes in `CLAUDE.md` stay the same otherwise.
+- **Same output contract for both arms:** `{"outcome": "sql" | "refuse",
+  "sql": ..., "reason": ...}`.
+- **Scoring:** execute the agent SQL and the gold SQL on the same DuckDB file,
+  compare result sets order-insensitively, with the numeric tolerance stated in
+  code. Group D: pass means `refuse`; a returned number is recorded as
+  "invented". Reported separately.
+- **Schema dump for the baseline:** `CREATE TABLE` statements plus 3 sample
+  rows per table (common text-to-SQL practice). The ontology arm gets values
+  through Auto Ontology's own profiling. This is an asymmetry in value hints
+  and will be stated in the report. No exemplars in either arm.
+- **Repeats.** Hosted inference at temperature 0 is not guaranteed to be
+  deterministic. Plan: one run per arm for 40 questions, and if cost and rate
+  limits allow, 3 runs per arm with the spread reported.
+- **Snapshot the ontology.** Compilation is model-driven and differs between
+  runs. After certification, export it as Ossie YAML into `results/` so the
+  exact ontology the arm used is on record.
+
+## Differences between CLAUDE.md and the NVIDIA repo
+
+1. **More ports than ingestion are unauthenticated.** `CLAUDE.md` mentions the
+   ingestion ports. The README also says the FastAPI backend on `3001` trusts
+   an `x-auto-ontology-user-id` header from whoever calls it. The NVIDIA
+   compose file publishes `3000`, `3001`, `3002`, `5050` (pgAdmin) and Postgres
+   on all interfaces (`"3001:3001"` form). `compose.local.yml` rebinds all of
+   them to `127.0.0.1` and drops pgAdmin.
+2. **The MCP server binds `0.0.0.0:3003` by default** and is not in Compose.
+   We set `AUTO_ONTOLOGY_MCP_HOST=127.0.0.1`, and
+   `AUTO_ONTOLOGY_MCP_PUBLIC_URL` to the exact URL the client uses (the docs
+   warn that `127.0.0.1` vs `localhost` breaks token binding).
+3. **MCP needs an OAuth sign-in** (above). `CLAUDE.md` implies a plain
+   connection.
+4. **DuckDB is connection-string only** (no UI connection), and the file must
+   be visible inside the containers, hence the read-only mount.
+5. **The setup skill calls Helm the official install.** We use Compose, which
+   the same skill lists as the one-machine route.
+6. **`ask_question` ends with "can't be answered" only when the inner agent
+   hits its tool-call limit** (`TEXT_TO_SQL_REACT_MAX_TOOL_CALLS`). For group D
+   we should expect the refusal to come mostly from `check_answerable` plus the
+   outer agent, not from `ask_question` itself.
+
+## What could go wrong
+
+- **Scripted OAuth for MCP fails** (Better Auth checks browser-session state on
+  every call). Fallback above.
+- **Rate limits on build.nvidia.com.** 40 questions, each `ask_question` is
+  "tens of seconds" of sequential calls, plus compilation. `LLM_MAX_INFLIGHT`
+  defaults to 6; 503s are the symptom. Run serially, with retries logged.
+- **Outer-agent tool calling with Nemotron** may be weak or malformed. That is a
+  legitimate result for the arm, but a harness bug would look the same, so raw
+  transcripts go to `results/`.
+- **Compilation drafts wrong terms**, or splits Finance and Sales meanings
+  badly. That is what certification is for; logged in
+  `results/certification_log.md`. Not tuned to the questions.
+- **Two definitions per term are a real conflict.** The ontology has to hold
+  one certified definition per term (from `DEFINITIONS.md`), with the other
+  team's meaning either a separate term or rejected. How Auto Ontology
+  represents that is not known until we see the drafts.
+- **DuckDB file version mismatch** between our generator and the container.
+  Mitigated by pinning 1.5.5.
+- **Colima resources** too small to build the images; image build time on an
+  Intel Mac.
+- **Non-determinism** in both compilation and answering; reported as such.
+- **Conflict of interest**: I write the definitions, the questions, the gold
+  SQL and certify the ontology. Stated in Limits; the question set and
+  `DEFINITIONS.md` are frozen and committed before any arm is run.
+
+## Change log
+
+- 2026-12-12: Phase 0 plan written.

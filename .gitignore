@@ -1,0 +1,17 @@
+# secrets
+.env
+.env.*
+!.env.example
+
+# vendored NVIDIA code, cloned by scripts/fetch_nvidia.sh
+vendor/
+
+# python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ruff_cache/
+
+# os
+.DS_Store
