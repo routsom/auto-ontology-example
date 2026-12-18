@@ -111,3 +111,10 @@ class Scorer:
         if results_match(rows, gold):
             return Score(True, "correct", None, preview)
         return Score(False, "wrong_result", f"gold: {[list(r) for r in gold[:10]]}", preview)
+
+    def matches(self, agent_sql: str, reference_sql: str) -> bool:
+        """Whether the agent's SQL returns the reference query's result (for the report)."""
+        rows = self._execute_agent_sql(agent_sql)
+        if isinstance(rows, str) or len(rows) > MAX_ROWS:
+            return False
+        return results_match(rows, self._execute_gold(reference_sql))
