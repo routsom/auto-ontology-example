@@ -282,3 +282,14 @@ which disables the predictive branch at startup.
   recorded were kept; the fix touches sign-in only, not how a question is
   answered. `run.part1.log` is the log before the resume; `run.json` keeps the
   commit the run started at.
+- 2026-12-18: The same run stopped again after 54 answers (repeat 2, B05).
+  NVIDIA's hosted endpoint went down: 503 "Service is not ready" from 21:24:16
+  UTC, then HTTP 400 "DEGRADED function cannot be invoked" for the model's
+  function id. Auto Ontology's own model calls failed in the same window. The
+  last answer recorded before it (B04) was saved at 21:23:34, so no recorded
+  answer overlaps the outage. The harness was not changed: a 400 is not
+  retried, which stops the run instead of scoring answers that Auto Ontology
+  produced while its model was unavailable. The run was resumed with the same
+  run id once the endpoint answered again. `run.part2.log` is the log of the
+  second part. After the run, Auto Ontology's container log is checked for
+  model failures inside any recorded answer's time window.
