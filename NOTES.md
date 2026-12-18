@@ -274,3 +274,11 @@ which disables the predictive branch at startup.
     was committed (`fe15c50`) before the ontology arm's first question.
   - The Ossie export in v1.3.0 does not include SQL attributes, so the native
     export is kept as well.
+- 2026-12-18: Ontology run `results/ontology/20261218T195526Z` stopped after
+  8 answers: the harness registered a new OAuth client per question and Auto
+  Ontology's rate limiter refused the 9th registration (HTTP 429). Fixed in
+  `794d17d` (one session and one client per run, a fresh token per question,
+  backoff on 429) and resumed with the same run id. The 8 answers already
+  recorded were kept; the fix touches sign-in only, not how a question is
+  answered. `run.part1.log` is the log before the resume; `run.json` keeps the
+  commit the run started at.
