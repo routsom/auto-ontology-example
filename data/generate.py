@@ -10,11 +10,12 @@ Run: uv run python -m data.generate
 from __future__ import annotations
 
 import csv
+import itertools
 import random
 import tempfile
-from collections.abc import Iterable, Sequence
 from datetime import date, datetime, timedelta
 from pathlib import Path
+from typing import Any
 
 import duckdb
 
@@ -94,27 +95,37 @@ SCHEMA = {
     """,
 }
 
-_NAME_A = ["Bright", "Cedar", "North", "Silver", "Blue", "Granite", "Harbor", "Iron",
-           "Juniper", "Kestrel", "Lumen", "Maple", "Nimbus", "Orchid", "Pine", "Quarry",
-           "River", "Summit", "Tidal", "Willow"]
-_NAME_B = ["water", "field", "gate", "stone", "ridge", "brook", "light", "works",
-           "point", "line"]
-_NAME_C = ["Labs", "Systems", "Health", "Logistics", "Foods", "Retail", "Energy",
-           "Analytics", "Partners", "Studios"]
-_COUNTRIES = {"NA": ["US", "CA"], "EMEA": ["GB", "DE", "FR", "NL"], "APAC": ["AU", "JP", "SG"]}
+# Account names are prefix + stem + industry, e.g. "Bluewater Partners".
+_NAME_PREFIXES = ["Bright", "Cedar", "North", "Silver", "Blue", "Granite", "Harbor", "Iron",
+                  "Juniper", "Kestrel", "Lumen", "Maple", "Nimbus", "Orchid", "Pine", "Quarry",
+                  "River", "Summit", "Tidal", "Willow"]
+_NAME_STEMS = ["water", "field", "gate", "stone", "ridge", "brook", "light", "works",
+               "point", "line"]
+_NAME_INDUSTRIES = ["Labs", "Systems", "Health", "Logistics", "Foods", "Retail", "Energy",
+                    "Analytics", "Partners", "Studios"]
+
+# segment: (share of accounts, contract size multiplier)
+_SEGMENTS = {"enterprise": (0.2, 9.0), "mid-market": (0.35, 3.0), "smb": (0.45, 1.0)}
+# region: (share of accounts, countries its billing entities are registered in)
+_REGIONS = {"NA": (0.5, ["US", "CA"]), "EMEA": (0.35, ["GB", "DE", "FR", "NL"]),
+            "APAC": (0.15, ["AU", "JP", "SG"])}
 _ENTITY_SUFFIX = {"US": "Inc.", "CA": "Ltd.", "GB": "Ltd", "DE": "GmbH", "FR": "SAS",
                   "NL": "B.V.", "AU": "Pty Ltd", "JP": "K.K.", "SG": "Pte. Ltd."}
 _ENTITY_QUALIFIERS = ["", " Holdings", " International", " Services", " Group"]
-# Monthly list price per seat by segment, before contract size scaling.
-_SEGMENT_SCALE = {"enterprise": 9.0, "mid-market": 3.0, "smb": 1.0}
+# login habit: (share of users, (min, max) days between logins)
+_LOGIN_HABITS = {"daily": (0.25, (1, 3)), "weekly": (0.25, (5, 12)),
+                 "rare": (0.2, (20, 60)), "lapsed": (0.3, (3, 10))}
+_CLIENTS = {"web": 0.6, "desktop": 0.25, "mobile": 0.15}
+
+Row = dict[str, Any]
 
 
-def _days(start: date, end: date) -> int:
-    return (end - start).days
+def _weighted(rng: random.Random, options: dict[str, float]) -> str:
+    return rng.choices(list(options), weights=list(options.values()))[0]
 
 
 def _rand_date(rng: random.Random, start: date, end: date) -> date:
-    return start + timedelta(days=rng.randint(0, max(0, _days(start, end))))
+    return start + timedelta(days=rng.randint(0, max(0, (end - start).days)))
 
 
 def _first_of_next_month(d: date) -> date:
@@ -126,156 +137,177 @@ def _add_months(d: date, months: int) -> date:
     return date(d.year + m // 12, m % 12 + 1, 1)
 
 
-def _generate(rng: random.Random) -> dict[str, list[Sequence[object]]]:
-    rows: dict[str, list[Sequence[object]]] = {name: [] for name in SCHEMA}
-    used_names: set[str] = set()
-    used_legal_names: set[str] = set()
+class _Generator:
+    """Holds the random source, the id sequences and the rows built so far."""
 
-    entity_id = user_id = seat_id = login_id = order_id = invoice_id = refund_id = 0
+    def __init__(self, rng: random.Random) -> None:
+        self.rng = rng
+        self.rows: dict[str, list[Row]] = {table: [] for table in SCHEMA}
+        self._ids = {table: itertools.count(1) for table in SCHEMA}
+        self._account_names: set[str] = set()
+        self._legal_names: set[str] = set()
 
-    for account_id in range(1, N_ACCOUNTS + 1):
+    def _add(self, table: str, **row: Any) -> int:
+        row_id = next(self._ids[table])
+        self.rows[table].append({"id": row_id, **row})
+        return row_id
+
+    def run(self) -> dict[str, list[Row]]:
+        for _ in range(N_ACCOUNTS):
+            self._account()
+        return self.rows
+
+    def _account(self) -> None:
+        rng = self.rng
         while True:
-            name = f"{rng.choice(_NAME_A)}{rng.choice(_NAME_B)} {rng.choice(_NAME_C)}"
-            if name not in used_names:
-                used_names.add(name)
+            name = (f"{rng.choice(_NAME_PREFIXES)}{rng.choice(_NAME_STEMS)} "
+                    f"{rng.choice(_NAME_INDUSTRIES)}")
+            if name not in self._account_names:
+                self._account_names.add(name)
                 break
-        segment = rng.choices(list(_SEGMENT_SCALE), weights=[0.2, 0.35, 0.45])[0]
-        region = rng.choices(list(_COUNTRIES), weights=[0.5, 0.35, 0.15])[0]
+        segment = _weighted(rng, {s: share for s, (share, _) in _SEGMENTS.items()})
+        region = _weighted(rng, {r: share for r, (share, _) in _REGIONS.items()})
         created = _rand_date(rng, date(2024, 6, 1), date(2026, 6, 30))
-        rows["accounts"].append((account_id, name, segment, region, created))
+        account_id = self._add("accounts", name=name, segment=segment, region=region,
+                               created_at=created)
 
-        # Billing entities: an account can be billed through several legal entities.
+        entity_ids = self._billing_entities(account_id, name, region, created)
+        n_users = {"enterprise": rng.randint(25, 45), "mid-market": rng.randint(10, 25),
+                   "smb": rng.randint(3, 10)}[segment]
+        slug = name.split()[0].lower()
+        for _ in range(n_users):
+            self._user(account_id, slug, created)
+        # Spare seats bought but never assigned.
+        for _ in range(rng.randint(0, max(1, n_users // 3))):
+            self._add("licence_seats", customer_id=account_id, user_id=None,
+                      status="unassigned", assigned_at=None, revoked_at=None)
+        for _ in range(rng.randint(1, 5)):
+            self._order(account_id, entity_ids, _SEGMENTS[segment][1], created)
+
+    def _billing_entities(self, account_id: int, name: str, region: str,
+                          created: date) -> list[int]:
+        """An account can be billed through several legal entities."""
+        rng = self.rng
         n_entities = rng.choices([1, 2, 3, 4], weights=[0.45, 0.3, 0.17, 0.08])[0]
-        entity_ids: list[int] = []
+        entity_ids = []
         for _ in range(n_entities):
-            entity_id += 1
-            country = rng.choice(_COUNTRIES[region])
+            country = rng.choice(_REGIONS[region][1])
             status = "closed" if rng.random() < 0.08 else "active"
-            legal = next(
+            legal_name = next(
                 candidate
                 for qualifier in _ENTITY_QUALIFIERS
                 if (candidate := f"{name}{qualifier} {_ENTITY_SUFFIX[country]}")
-                not in used_legal_names
+                not in self._legal_names
             )
-            used_legal_names.add(legal)
-            rows["billing_entities"].append(
-                (entity_id, account_id, legal, country, status,
-                 created + timedelta(days=rng.randint(0, 20)))
-            )
-            entity_ids.append(entity_id)
+            self._legal_names.add(legal_name)
+            entity_ids.append(self._add(
+                "billing_entities", account_id=account_id, legal_name=legal_name,
+                country=country, status=status,
+                created_at=created + timedelta(days=rng.randint(0, 20)),
+            ))
+        return entity_ids
 
-        # Users and seats. Accounts buy more seats than they use.
-        n_users = {"enterprise": rng.randint(25, 45), "mid-market": rng.randint(10, 25),
-                   "smb": rng.randint(3, 10)}[segment]
-        account_users: list[tuple[int, date]] = []
-        slug = name.split()[0].lower()
-        for _ in range(n_users):
-            user_id += 1
-            u_created = _rand_date(rng, created, min(DATA_END, created + timedelta(days=300)))
-            rows["users"].append((user_id, account_id, f"user{user_id}@{slug}.example",
-                                  u_created))
-            account_users.append((user_id, u_created))
+    def _user(self, account_id: int, slug: str, account_created: date) -> None:
+        """A user, their seat (accounts buy more seats than they use) and their logins."""
+        rng = self.rng
+        created = _rand_date(rng, account_created,
+                             min(DATA_END, account_created + timedelta(days=300)))
+        user_id = next(self._ids["users"])
+        self.rows["users"].append({"id": user_id, "account_id": account_id,
+                                   "email": f"user{user_id}@{slug}.example",
+                                   "created_at": created})
 
-            seat_id += 1
-            roll = rng.random()
-            if roll < 0.82:
-                rows["licence_seats"].append(
-                    (seat_id, account_id, user_id, "assigned", u_created, None))
-            elif roll < 0.95:
-                revoked = _rand_date(rng, u_created, DATA_END)
-                rows["licence_seats"].append(
-                    (seat_id, account_id, user_id, "revoked", u_created, revoked))
-            # else: user has no seat (e.g. a viewer)
+        seat_draw = rng.random()
+        if seat_draw < 0.82:
+            self._add("licence_seats", customer_id=account_id, user_id=user_id,
+                      status="assigned", assigned_at=created, revoked_at=None)
+        elif seat_draw < 0.95:
+            self._add("licence_seats", customer_id=account_id, user_id=user_id,
+                      status="revoked", assigned_at=created,
+                      revoked_at=_rand_date(rng, created, DATA_END))
+        # else: the user has no seat (e.g. a viewer).
 
-            # Logins: a few heavy users, many occasional, many who drifted off.
-            habit = rng.choices(["daily", "weekly", "rare", "lapsed"],
-                                weights=[0.25, 0.25, 0.2, 0.3])[0]
-            gap = {"daily": (1, 3), "weekly": (5, 12), "rare": (20, 60), "lapsed": (3, 10)}[habit]
-            stop = DATA_END
-            if habit == "lapsed":
-                stop = _rand_date(rng, u_created, DATA_END - timedelta(days=45))
-            t = datetime.combine(u_created, datetime.min.time()) + timedelta(
-                hours=rng.randint(7, 19), minutes=rng.randint(0, 59))
-            end_dt = datetime.combine(stop, datetime.max.time())
-            while t <= end_dt:
-                login_id += 1
-                rows["logins"].append((login_id, user_id, t,
-                                       rng.choices(["web", "desktop", "mobile"],
-                                                   weights=[0.6, 0.25, 0.15])[0]))
-                t += timedelta(days=rng.randint(*gap), hours=rng.randint(-3, 3),
-                               minutes=rng.randint(0, 59))
+        # A few heavy users, many occasional ones, many who drifted off.
+        habit = _weighted(rng, {h: share for h, (share, _) in _LOGIN_HABITS.items()})
+        min_gap, max_gap = _LOGIN_HABITS[habit][1]
+        last_day = DATA_END
+        if habit == "lapsed":
+            last_day = _rand_date(rng, created, DATA_END - timedelta(days=45))
+        login_at = datetime.combine(created, datetime.min.time()) + timedelta(
+            hours=rng.randint(7, 19), minutes=rng.randint(0, 59))
+        until = datetime.combine(last_day, datetime.max.time())
+        while login_at <= until:
+            self._add("logins", user_id=user_id, logged_in_at=login_at,
+                      client=_weighted(rng, _CLIENTS))
+            login_at += timedelta(days=rng.randint(min_gap, max_gap),
+                                  hours=rng.randint(-3, 3), minutes=rng.randint(0, 59))
 
-        # Spare seats bought but never assigned.
-        for _ in range(rng.randint(0, max(1, n_users // 3))):
-            seat_id += 1
-            rows["licence_seats"].append((seat_id, account_id, None, "unassigned", None, None))
-
-        # Orders: contracts booked at signing, billed monthly over the term.
-        scale = _SEGMENT_SCALE[segment]
-        n_orders = rng.randint(1, 5)
-        for _ in range(n_orders):
-            order_id += 1
-            o_created = _rand_date(rng, max(created, ORDERS_START), DATA_END)
-            term = rng.choice([12, 12, 24])
-            monthly = round(scale * rng.uniform(400, 1600), 0)
-            amount = round(monthly * term, 2)
-            roll = rng.random()
-            if o_created > DATA_END - timedelta(days=20) or roll < 0.04:
-                status, signed = "pending", None
-            elif roll < 0.11:
-                status, signed = "cancelled", o_created + timedelta(days=rng.randint(1, 30))
-            else:
-                status, signed = "signed", o_created + timedelta(days=rng.randint(1, 30))
-            if signed and signed > DATA_END:
-                status, signed = "pending", None
-            billed_by = rng.choice(entity_ids)
-            rows["orders"].append((order_id, account_id, billed_by, o_created, signed,
-                                   term, amount, status))
-
-            if status != "signed":
-                continue
+    def _order(self, account_id: int, entity_ids: list[int], size: float,
+               account_created: date) -> None:
+        """A contract booked at signing, then billed monthly over its term."""
+        rng = self.rng
+        created = _rand_date(rng, max(account_created, ORDERS_START), DATA_END)
+        term = rng.choice([12, 12, 24])
+        amount = round(round(size * rng.uniform(400, 1600), 0) * term, 2)
+        status_draw = rng.random()
+        if created > DATA_END - timedelta(days=20) or status_draw < 0.04:
+            status, signed = "pending", None
+        elif status_draw < 0.11:
+            # Cancelled means the deal fell through before signing.
+            status, signed = "cancelled", None
+        else:
+            status, signed = "signed", created + timedelta(days=rng.randint(1, 30))
+        if signed and signed > DATA_END:
+            status, signed = "pending", None
+        billed_by = rng.choice(entity_ids)
+        order_id = self._add("orders", customer_id=account_id, billing_entity_id=billed_by,
+                             created_at=created, signed_at=signed, term_months=term,
+                             amount=amount, status=status)
+        if status == "signed":
             assert signed is not None
-            period = _first_of_next_month(signed)
-            for _ in range(term):
-                if period > DATA_END:
-                    break
-                invoice_id += 1
-                issued = period + timedelta(days=rng.randint(0, 3))
-                due = issued + timedelta(days=30)
-                if rng.random() < 0.03:
-                    inv_status = "void"
-                elif due < DATA_END - timedelta(days=rng.randint(0, 40)):
-                    inv_status = "paid"
-                else:
-                    inv_status = "open"
-                inv_amount = round(amount / term, 2)
-                rows["invoices"].append((invoice_id, billed_by, order_id, period, issued,
-                                         due, inv_amount, inv_status))
+            self._invoices(order_id, billed_by, signed, term, amount)
 
-                # Refunds and credit notes against paid invoices.
-                if inv_status == "paid" and rng.random() < 0.05:
-                    refund_id += 1
-                    kind = rng.choice(["refund", "credit"])
-                    share = rng.choice([1.0, 0.5, 0.25])
-                    r_created = min(DATA_END, issued + timedelta(days=rng.randint(5, 75)))
-                    r_status = "rejected" if rng.random() < 0.12 else "processed"
-                    rows["refunds"].append((refund_id, invoice_id, r_created,
-                                            round(inv_amount * share, 2), kind, r_status))
-                period = _add_months(period, 1)
+    def _invoices(self, order_id: int, billed_by: int, signed: date, term: int,
+                  amount: float) -> None:
+        rng = self.rng
+        period = _first_of_next_month(signed)
+        for _ in range(term):
+            if period > DATA_END:
+                break
+            issued = period + timedelta(days=rng.randint(0, 3))
+            due = issued + timedelta(days=30)
+            if rng.random() < 0.03:
+                status = "void"
+            elif due < DATA_END - timedelta(days=rng.randint(0, 40)):
+                status = "paid"
+            else:
+                status = "open"
+            invoice_amount = round(amount / term, 2)
+            invoice_id = self._add("invoices", customer_id=billed_by, order_id=order_id,
+                                   period_start=period, issued_at=issued, due_at=due,
+                                   amount=invoice_amount, status=status)
+            # Refunds and credit notes against paid invoices.
+            if status == "paid" and rng.random() < 0.05:
+                kind = rng.choice(["refund", "credit"])
+                share = rng.choice([1.0, 0.5, 0.25])
+                created = min(DATA_END, issued + timedelta(days=rng.randint(5, 75)))
+                refund_status = "rejected" if rng.random() < 0.12 else "processed"
+                self._add("refunds", invoice_id=invoice_id, created_at=created,
+                          amount=round(invoice_amount * share, 2), kind=kind,
+                          status=refund_status)
+            period = _add_months(period, 1)
 
-    return rows
 
-
-def _write_csv(path: Path, rows: Iterable[Sequence[object]]) -> None:
+def _write_csv(path: Path, rows: list[Row]) -> None:
     with path.open("w", newline="") as f:
-        writer = csv.writer(f)
-        for row in rows:
-            writer.writerow("" if v is None else v for v in row)
+        writer = csv.DictWriter(f, fieldnames=list(rows[0]))
+        writer.writeheader()
+        writer.writerows({k: "" if v is None else v for k, v in row.items()} for row in rows)
 
 
 def build(path: Path = DEFAULT_PATH, seed: int = SEED) -> None:
     """Write a fresh database at ``path`` from ``seed``. Overwrites the file."""
-    rows = _generate(random.Random(seed))
+    rows = _Generator(random.Random(seed)).run()
     path.unlink(missing_ok=True)
     path.with_suffix(path.suffix + ".wal").unlink(missing_ok=True)
     with tempfile.TemporaryDirectory() as tmp, duckdb.connect(str(path)) as con:
@@ -283,8 +315,11 @@ def build(path: Path = DEFAULT_PATH, seed: int = SEED) -> None:
             con.execute(f"CREATE TABLE {table} ({columns})")
             csv_path = Path(tmp) / f"{table}.csv"
             _write_csv(csv_path, rows[table])
+            # BY NAME: a row field that does not match a column is an error,
+            # not a silently shifted value.
             con.execute(
-                f"COPY {table} FROM '{csv_path}' (FORMAT csv, HEADER false, NULLSTR '')"
+                f"INSERT INTO {table} BY NAME SELECT * FROM "
+                f"read_csv('{csv_path}', header = true, all_varchar = true, nullstr = '')"
             )
         con.execute("CHECKPOINT")
 
