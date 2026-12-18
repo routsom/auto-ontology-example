@@ -1,0 +1,1688 @@
+[
+  {
+    "data": {
+      "id": "92eed566-e0a8-4ded-b771-85267041a042",
+      "name": "Account",
+      "description": "Represents a business account entity.",
+      "synonyms": [],
+      "name_certified": false,
+      "description_certified": false,
+      "certification": "pending",
+      "owner_id": null,
+      "zones": [],
+      "table_count": 1,
+      "tables": [
+        {
+          "id": "0098d299-1c39-4dec-8055-f7a1393feaa9",
+          "name": "accounts",
+          "schema_id": "94e4cbb4-a8bf-44f5-88d3-f367ae7a9d73",
+          "db_id": "f9b445c3-dbb2-4e70-97cc-27e5b5b95f71"
+        }
+      ],
+      "related_terms": [],
+      "tags": [],
+      "created": "2026-12-18T11:39:03.381756Z",
+      "modified": null,
+      "created_by": null,
+      "modified_by": null
+    },
+    "column_attributes": {
+      "data": [
+        {
+          "id": "c67208e3-443e-482d-a469-27e41bf7f8fc",
+          "name": "Account Created At",
+          "description": "The account creation timestamp records the date and time the account was established in YYYY-MM-DD HH:MM:SS format.",
+          "term_name": "Account",
+          "source_column": "created_at",
+          "datatype": "DATE",
+          "table_id": "0098d299-1c39-4dec-8055-f7a1393feaa9",
+          "sample_values": null,
+          "certified": false,
+          "zones": [],
+          "tags": [],
+          "primary_column": {
+            "id": "b1a4885a-5c18-410d-b1f3-f979b4850493",
+            "column_name": "created_at",
+            "table_id": "0098d299-1c39-4dec-8055-f7a1393feaa9",
+            "table_name": "accounts",
+            "schema_id": "94e4cbb4-a8bf-44f5-88d3-f367ae7a9d73",
+            "db_id": "f9b445c3-dbb2-4e70-97cc-27e5b5b95f71"
+          },
+          "referenced_columns": [],
+          "created": "2026-12-18T11:39:03.472204Z",
+          "modified": null,
+          "created_by": null,
+          "modified_by": null
+        },
+        {
+          "id": "0ff7297e-2478-49c7-96ab-2c15b2310640",
+          "name": "Account ID",
+          "description": "The account ID uniquely identifies each business account record as a numeric primary key.",
+          "term_name": "Account",
+          "source_column": "id",
+          "datatype": "INTEGER",
+          "table_id": "0098d299-1c39-4dec-8055-f7a1393feaa9",
+          "sample_values": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5"
+          ],
+          "certified": false,
+          "zones": [],
+          "tags": [],
+          "primary_column": {
+            "id": "85f00ba5-5756-40c7-8150-b61081164344",
+            "column_name": "id",
+            "table_id": "0098d299-1c39-4dec-8055-f7a1393feaa9",
+            "table_name": "accounts",
+            "schema_id": "94e4cbb4-a8bf-44f5-88d3-f367ae7a9d73",
+            "db_id": "f9b445c3-dbb2-4e70-97cc-27e5b5b95f71"
+          },
+          "referenced_columns": [],
+          "created": "2026-12-18T11:39:03.421160Z",
+          "modified": null,
+          "created_by": null,
+          "modified_by": null
+        },
+        {
+          "id": "9d706b70-0777-40a6-b9fa-9d2e5d0392a6",
+          "name": "Account Name",
+          "description": "The account name represents the official business or trade name identifying the account entity.",
+          "term_name": "Account",
+          "source_column": "name",
+          "datatype": "VARCHAR",
+          "table_id": "0098d299-1c39-4dec-8055-f7a1393feaa9",
+          "sample_values": [
+            "Juniperridge Foods",
+            "Willowbrook Retail",
+            "Juniperlight Systems",
+            "Bluepoint Retail",
+            "Bluelight Energy"
+          ],
+          "certified": false,
+          "zones": [],
+          "tags": [],
+          "primary_column": {
+            "id": "21698e7d-0fb3-49a8-a1e4-b1dc25ac6910",
+            "column_name": "name",
+            "table_id": "0098d299-1c39-4dec-8055-f7a1393feaa9",
+            "table_name": "accounts",
+            "schema_id": "94e4cbb4-a8bf-44f5-88d3-f367ae7a9d73",
+            "db_id": "f9b445c3-dbb2-4e70-97cc-27e5b5b95f71"
+          },
+          "referenced_columns": [],
+          "created": "2026-12-18T11:39:03.442374Z",
+          "modified": null,
+          "created_by": null,
+          "modified_by": null
+        },
+        {
+          "id": "ef31aa71-1907-421e-bde8-bade303b916c",
+          "name": "Account Region",
+          "description": "The account region specifies the geographic operating area using codes such as NA, EMEA, or APAC.",
+          "term_name": "Account",
+          "source_column": "region",
+          "datatype": "VARCHAR",
+          "table_id": "0098d299-1c39-4dec-8055-f7a1393feaa9",
+          "sample_values": [
+            "NA",
+            "EMEA",
+            "APAC"
+          ],
+          "certified": false,
+          "zones": [],
+          "tags": [],
+          "primary_column": {
+            "id": "1a03fa9f-e0c4-4e97-a115-0db911a03c2e",
+            "column_name": "region",
+            "table_id": "0098d299-1c39-4dec-8055-f7a1393feaa9",
+            "table_name": "accounts",
+            "schema_id": "94e4cbb4-a8bf-44f5-88d3-f367ae7a9d73",
+            "db_id": "f9b445c3-dbb2-4e70-97cc-27e5b5b95f71"
+          },
+          "referenced_columns": [],
+          "created": "2026-12-18T11:39:03.463660Z",
+          "modified": null,
+          "created_by": null,
+          "modified_by": null
+        },
+        {
+          "id": "e7e5df9e-eda7-42a6-9b09-f4e3c67e7f81",
+          "name": "Account Segment",
+          "description": "The account segment classifies the account into a market tier such as smb, mid-market, or enterprise.",
+          "term_name": "Account",
+          "source_column": "segment",
+          "datatype": "VARCHAR",
+          "table_id": "0098d299-1c39-4dec-8055-f7a1393feaa9",
+          "sample_values": [
+            "smb",
+            "mid-market",
+            "enterprise"
+          ],
+          "certified": false,
+          "zones": [],
+          "tags": [],
+          "primary_column": {
+            "id": "54dfc85f-0c38-4935-b15a-6c08d0c1a969",
+            "column_name": "segment",
+            "table_id": "0098d299-1c39-4dec-8055-f7a1393feaa9",
+            "table_name": "accounts",
+            "schema_id": "94e4cbb4-a8bf-44f5-88d3-f367ae7a9d73",
+            "db_id": "f9b445c3-dbb2-4e70-97cc-27e5b5b95f71"
+          },
+          "referenced_columns": [],
+          "created": "2026-12-18T11:39:03.454417Z",
+          "modified": null,
+          "created_by": null,
+          "modified_by": null
+        }
+      ],
+      "count": 5,
+      "total": 5
+    },
+    "sql_attributes": {
+      "data": [],
+      "count": 0,
+      "total": 0
+    }
+  },
+  {
+    "data": {
+      "id": "97a3861e-dbb6-4235-8d4b-73651c16276c",
+      "name": "Billing Entity",
+      "description": "Represents a business or legal entity involved in billing operations.",
+      "synonyms": [],
+      "name_certified": false,
+      "description_certified": false,
+      "certification": "pending",
+      "owner_id": null,
+      "zones": [],
+      "table_count": 1,
+      "tables": [
+        {
+          "id": "8f548871-94f4-4b62-a041-d185354fbc8a",
+          "name": "billing_entities",
+          "schema_id": "94e4cbb4-a8bf-44f5-88d3-f367ae7a9d73",
+          "db_id": "f9b445c3-dbb2-4e70-97cc-27e5b5b95f71"
+        }
+      ],
+      "related_terms": [
+        {
+          "id": "7d90d0b3-15cf-412a-8e0f-693b36cb8371",
+          "name": "Contract",
+          "description": "Core contract record entity encompassing all lifecycle and attribute fields."
+        }
+      ],
+      "tags": [],
+      "created": "2026-12-18T11:39:24.432877Z",
+      "modified": null,
+      "created_by": null,
+      "modified_by": null
+    },
+    "column_attributes": {
+      "data": [
+        {
+          "id": "8042d32b-e35a-4d6c-a58f-fbef12166360",
+          "name": "accountId",
+          "description": "Stores a unique integer identifier for the customer or account linked to the billing entity.",
+          "term_name": "Billing Entity",
+          "source_column": "account_id",
+          "datatype": "INTEGER",
+          "table_id": "8f548871-94f4-4b62-a041-d185354fbc8a",
+          "sample_values": [
+            "18",
+            "33",
+            "39",
+            "56",
+            "83"
+          ],
+          "certified": false,
+          "zones": [],
+          "tags": [],
+          "primary_column": {
+            "id": "94889f6d-b44f-438f-86df-1e4b1fe4099e",
+            "column_name": "account_id",
+            "table_id": "8f548871-94f4-4b62-a041-d185354fbc8a",
+            "table_name": "billing_entities",
+            "schema_id": "94e4cbb4-a8bf-44f5-88d3-f367ae7a9d73",
+            "db_id": "f9b445c3-dbb2-4e70-97cc-27e5b5b95f71"
+          },
+          "referenced_columns": [],
+          "created": "2026-12-18T11:45:04.027427Z",
+          "modified": null,
+          "created_by": null,
+          "modified_by": null
+        },
+        {
+          "id": "cff404ca-2cf4-4163-a8fa-04059c017182",
+          "name": "Country",
+          "description": "Stores the two-letter country code for the billing entity's location.",
+          "term_name": "Billing Entity",
+          "source_column": "country",
+          "datatype": "VARCHAR",
+          "table_id": "8f548871-94f4-4b62-a041-d185354fbc8a",
+          "sample_values": [
+            "CA",
+            "US",
+            "NL",
+            "SG",
+            "DE"
+          ],
+          "certified": false,
+          "zones": [],
+          "tags": [],
+          "primary_column": {
+            "id": "a37c83fc-06d8-4feb-b471-dad278f0998b",
+            "column_name": "country",
+            "table_id": "8f548871-94f4-4b62-a041-d185354fbc8a",
+            "table_name": "billing_entities",
+            "schema_id": "94e4cbb4-a8bf-44f5-88d3-f367ae7a9d73",
+            "db_id": "f9b445c3-dbb2-4e70-97cc-27e5b5b95f71"
+          },
+          "referenced_columns": [],
+          "created": "2026-12-18T11:39:24.457431Z",
+          "modified": null,
+          "created_by": null,
+          "modified_by": null
+        },
+        {
+          "id": "ea523a20-6053-4e8f-a596-29bd799c3ed3",
+          "name": "Created Date",
+          "description": "Captures the date and time when the billing entity record was created, formatted as YYYY-MM-DD HH:MM:SS.",
+          "term_name": "Billing Entity",
+          "source_column": "created_at",
+          "datatype": "DATE",
+          "table_id": "8f548871-94f4-4b62-a041-d185354fbc8a",
+          "sample_values": null,
+          "certified": false,
+          "zones": [],
+          "tags": [],
+          "primary_column": {
+            "id": "e091a64f-2592-4460-b81c-372b133bbbd5",
+            "column_name": "created_at",
+            "table_id": "8f548871-94f4-4b62-a041-d185354fbc8a",
+            "table_name": "billing_entities",
+            "schema_id": "94e4cbb4-a8bf-44f5-88d3-f367ae7a9d73",
+            "db_id": "f9b445c3-dbb2-4e70-97cc-27e5b5b95f71"
+          },
+          "referenced_columns": [],
+          "created": "2026-12-18T11:39:24.472450Z",
+          "modified": null,
+          "created_by": null,
+          "modified_by": null
+        },
+        {
+          "id": "b7e42eb9-ca9a-43ce-84cb-c3c7b2b84a0c",
+          "name": "Id",
+          "description": "Acts as a unique numeric identifier that identifies the billing entity associated with each order.",
+          "term_name": "Billing Entity",
+          "source_column": "id",
+          "datatype": "INTEGER",
+          "table_id": "8f548871-94f4-4b62-a041-d185354fbc8a",
+          "sample_values": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5"
+          ],
+          "certified": false,
+          "zones": [],
+          "tags": [],
+          "primary_column": {
+            "id": "0c436369-fa8a-457a-8aa9-1e221640af06",
+            "column_name": "id",
+            "table_id": "8f548871-94f4-4b62-a041-d185354fbc8a",
+            "table_name": "billing_entities",
+            "schema_id": "94e4cbb4-a8bf-44f5-88d3-f367ae7a9d73",
+            "db_id": "f9b445c3-dbb2-4e70-97cc-27e5b5b95f71"
+          },
+          "referenced_columns": [
+            {
+              "id": "a0ccd32b-bd5d-4d19-86c2-f2bc72f9c5bb",
+              "column_name": "billing_entity_id",
+              "table_id": "74876527-0aa7-4e9c-9c06-aecaa03e02dc",
+              "table_name": "orders",
+              "schema_id": "94e4cbb4-a8bf-44f5-88d3-f367ae7a9d73",
+              "db_id": "f9b445c3-dbb2-4e70-97cc-27e5b5b95f71"
+            }
+          ],
+          "created": "2026-12-18T11:39:24.442916Z",
+          "modified": null,
+          "created_by": null,
+          "modified_by": null
+        },
+        {
+          "id": "732b1013-261a-4b9c-a9dc-80ce468e9db7",
+          "name": "Legal Name",
+          "description": "Stores the official legal name of the billing entity.",
+          "term_name": "Billing Entity",
+          "source_column": "legal_name",
+          "datatype": "VARCHAR",
+          "table_id": "8f548871-94f4-4b62-a041-d185354fbc8a",
+          "sample_values": [
+            "Juniperridge Foods K.K.",
+            "Juniperridge Foods Pte. Ltd.",
+            "Willowbrook Retail SAS",
+            "Juniperlight Systems Ltd."
+          ],
+          "certified": false,
+          "zones": [],
+          "tags": [],
+          "primary_column": {
+            "id": "f19779c1-069b-4400-b45e-8aac8f9d6731",
+            "column_name": "legal_name",
+            "table_id": "8f548871-94f4-4b62-a041-d185354fbc8a",
+            "table_name": "billing_entities",
+            "schema_id": "94e4cbb4-a8bf-44f5-88d3-f367ae7a9d73",
+            "db_id": "f9b445c3-dbb2-4e70-97cc-27e5b5b95f71"
+          },
+          "referenced_columns": [],
+          "created": "2026-12-18T11:39:24.449655Z",
+          "modified": null,
+          "created_by": null,
+          "modified_by": null
+        },
+        {
+          "id": "afe4b8b3-0199-481d-be52-01deca9114e2",
+          "name": "Status",
+          "description": "Reflects the operational state of the billing entity, indicating active or closed.",
+          "term_name": "Billing Entity",
+          "source_column": "status",
+          "datatype": "VARCHAR",
+          "table_id": "8f548871-94f4-4b62-a041-d185354fbc8a",
+          "sample_values": [
+            "active",
+            "closed"
+          ],
+          "certified": false,
+          "zones": [],
+          "tags": [],
+          "primary_column": {
+            "id": "17ef38f5-b37f-4fc3-b6be-a304e11ca080",
+            "column_name": "status",
+            "table_id": "8f548871-94f4-4b62-a041-d185354fbc8a",
+            "table_name": "billing_entities",
+            "schema_id": "94e4cbb4-a8bf-44f5-88d3-f367ae7a9d73",
+            "db_id": "f9b445c3-dbb2-4e70-97cc-27e5b5b95f71"
+          },
+          "referenced_columns": [],
+          "created": "2026-12-18T11:39:24.466700Z",
+          "modified": null,
+          "created_by": null,
+          "modified_by": null
+        }
+      ],
+      "count": 6,
+      "total": 6
+    },
+    "sql_attributes": {
+      "data": [],
+      "count": 0,
+      "total": 0
+    }
+  },
+  {
+    "data": {
+      "id": "7d90d0b3-15cf-412a-8e0f-693b36cb8371",
+      "name": "Contract",
+      "description": "Core contract record entity encompassing all lifecycle and attribute fields.",
+      "synonyms": [],
+      "name_certified": false,
+      "description_certified": false,
+      "certification": "pending",
+      "owner_id": null,
+      "zones": [],
+      "table_count": 1,
+      "tables": [
+        {
+          "id": "74876527-0aa7-4e9c-9c06-aecaa03e02dc",
+          "name": "orders",
+          "schema_id": "94e4cbb4-a8bf-44f5-88d3-f367ae7a9d73",
+          "db_id": "f9b445c3-dbb2-4e70-97cc-27e5b5b95f71"
+        }
+      ],
+      "related_terms": [
+        {
+          "id": "97a3861e-dbb6-4235-8d4b-73651c16276c",
+          "name": "Billing Entity",
+          "description": "Represents a business or legal entity involved in billing operations."
+        }
+      ],
+      "tags": [],
+      "created": "2026-12-18T11:40:16.920183Z",
+      "modified": null,
+      "created_by": null,
+      "modified_by": null
+    },
+    "column_attributes": {
+      "data": [
+        {
+          "id": "55b3dbf3-1c3b-4617-af27-bcc1de3c3ead",
+          "name": "Amount",
+          "description": "amount stores the contract value in decimal currency format with two decimal places.",
+          "term_name": "Contract",
+          "source_column": "amount",
+          "datatype": "DECIMAL(12,2)",
+          "table_id": "74876527-0aa7-4e9c-9c06-aecaa03e02dc",
+          "sample_values": [
+            "15360.0",
+            "42480.0",
+            "18828.0",
+            "11760.0",
+            "8856.0"
+          ],
+          "certified": false,
+          "zones": [],
+          "tags": [],
+          "primary_column": {
+            "id": "fd8cda5e-bd4d-458c-a6c4-352a02d5e083",
+            "column_name": "amount",
+            "table_id": "74876527-0aa7-4e9c-9c06-aecaa03e02dc",
+            "table_name": "orders",
+            "schema_id": "94e4cbb4-a8bf-44f5-88d3-f367ae7a9d73",
+            "db_id": "f9b445c3-dbb2-4e70-97cc-27e5b5b95f71"
+          },
+          "referenced_columns": [],
+          "created": "2026-12-18T11:40:16.988733Z",
+          "modified": null,
+          "created_by": null,
+          "modified_by": null
+        },
+        {
+          "id": "dc632f8c-276b-4a6b-be45-19952a8ca6be",
+          "name": "Contract ID",
+          "description": "id uniquely identifies each contract record as a numeric key.",
+          "term_name": "Contract",
+          "source_column": "id",
+          "datatype": "INTEGER",
+          "table_id": "74876527-0aa7-4e9c-9c06-aecaa03e02dc",
+          "sample_values": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5"
+          ],
+          "certified": false,
+          "zones": [],
+          "tags": [],
+          "primary_column": {
+            "id": "36178c06-1849-4d93-b3b4-3d315e665743",
+            "column_name": "id",
+            "table_id": "74876527-0aa7-4e9c-9c06-aecaa03e02dc",
+            "table_name": "orders",
+            "schema_id": "94e4cbb4-a8bf-44f5-88d3-f367ae7a9d73",
+            "db_id": "f9b445c3-dbb2-4e70-97cc-27e5b5b95f71"
+          },
+          "referenced_columns": [],
+          "created": "2026-12-18T11:40:16.937922Z",
+          "modified": null,
+          "created_by": null,
+          "modified_by": null
+        },
+        {
+          "id": "413b40ae-e656-491b-80e7-f923928270a5",
+          "name": "Created Date",
+          "description": "created_at records the contract creation date in YYYY-MM-DD HH:MM:SS format.",
+          "term_name": "Contract",
+          "source_column": "created_at",
+          "datatype": "DATE",
+          "table_id": "74876527-0aa7-4e9c-9c06-aecaa03e02dc",
+          "sample_values": null,
+          "certified": false,
+          "zones": [],
+          "tags": [],
+          "primary_column": {
+            "id": "f796ddef-2ead-4c5a-b337-d24762ae10c7",
+            "column_name": "created_at",
+            "table_id": "74876527-0aa7-4e9c-9c06-aecaa03e02dc",
+            "table_name": "orders",
+            "schema_id": "94e4cbb4-a8bf-44f5-88d3-f367ae7a9d73",
+            "db_id": "f9b445c3-dbb2-4e70-97cc-27e5b5b95f71"
+          },
+          "referenced_columns": [],
+          "created": "2026-12-18T11:40:16.966590Z",
+          "modified": null,
+          "created_by": null,
+          "modified_by": null
+        },
+        {
+          "id": "3f9478ba-8f7f-4f9d-85ad-0a819b1ceb8d",
+          "name": "customerId",
+          "description": "customer_id identifies the customer linked to each contract record.",
+          "term_name": "Contract",
+          "source_column": "customer_id",
+          "datatype": "INTEGER",
+          "table_id": "74876527-0aa7-4e9c-9c06-aecaa03e02dc",
+          "sample_values": [
+            "3",
+            "7",
+            "10",
+            "12",
+            "17"
+          ],
+          "certified": false,
+          "zones": [],
+          "tags": [],
+          "primary_column": {
+            "id": "31753259-31b4-430e-93d6-4036496af9ea",
+            "column_name": "customer_id",
+            "table_id": "74876527-0aa7-4e9c-9c06-aecaa03e02dc",
+            "table_name": "orders",
+            "schema_id": "94e4cbb4-a8bf-44f5-88d3-f367ae7a9d73",
+            "db_id": "f9b445c3-dbb2-4e70-97cc-27e5b5b95f71"
+          },
+          "referenced_columns": [],
+          "created": "2026-12-18T11:44:57.945570Z",
+          "modified": null,
+          "created_by": null,
+          "modified_by": null
+        },
+        {
+          "id": "1c347f4f-6e76-45e2-9056-cbe9e4842c3a",
+          "name": "Signed Date",
+          "description": "signed_at records the contract signing date in YYYY-MM-DD HH:MM:SS format.",
+          "term_name": "Contract",
+          "source_column": "signed_at",
+          "datatype": "DATE",
+          "table_id": "74876527-0aa7-4e9c-9c06-aecaa03e02dc",
+          "sample_values": null,
+          "certified": false,
+          "zones": [],
+          "tags": [],
+          "primary_column": {
+            "id": "f17e35cd-bcda-473d-b6b3-d72e0029e624",
+            "column_name": "signed_at",
+            "table_id": "74876527-0aa7-4e9c-9c06-aecaa03e02dc",
+            "table_name": "orders",
+            "schema_id": "94e4cbb4-a8bf-44f5-88d3-f367ae7a9d73",
+            "db_id": "f9b445c3-dbb2-4e70-97cc-27e5b5b95f71"
+          },
+          "referenced_columns": [],
+          "created": "2026-12-18T11:40:16.975004Z",
+          "modified": null,
+          "created_by": null,
+          "modified_by": null
+        },
+        {
+          "id": "2994383d-4f52-4a4b-9b0e-600183dd1460",
+          "name": "Status",
+          "description": "status reflects the current contract lifecycle state, such as signed or pending.",
+          "term_name": "Contract",
+          "source_column": "status",
+          "datatype": "VARCHAR",
+          "table_id": "74876527-0aa7-4e9c-9c06-aecaa03e02dc",
+          "sample_values": [
+            "signed",
+            "pending",
+            "cancelled"
+          ],
+          "certified": false,
+          "zones": [],
+          "tags": [],
+          "primary_column": {
+            "id": "442e2994-9483-4390-a2e1-3569fe07749e",
+            "column_name": "status",
+            "table_id": "74876527-0aa7-4e9c-9c06-aecaa03e02dc",
+            "table_name": "orders",
+            "schema_id": "94e4cbb4-a8bf-44f5-88d3-f367ae7a9d73",
+            "db_id": "f9b445c3-dbb2-4e70-97cc-27e5b5b95f71"
+          },
+          "referenced_columns": [],
+          "created": "2026-12-18T11:40:16.995457Z",
+          "modified": null,
+          "created_by": null,
+          "modified_by": null
+        },
+        {
+          "id": "1d7dac08-3cc5-4ec6-96cf-2c0ca6e1f330",
+          "name": "Term Months",
+          "description": "term_months defines the contract duration in months.",
+          "term_name": "Contract",
+          "source_column": "term_months",
+          "datatype": "INTEGER",
+          "table_id": "74876527-0aa7-4e9c-9c06-aecaa03e02dc",
+          "sample_values": [
+            "12",
+            "24"
+          ],
+          "certified": false,
+          "zones": [],
+          "tags": [],
+          "primary_column": {
+            "id": "60dd1ab7-176d-4c1e-9bd4-828521f7be4b",
+            "column_name": "term_months",
+            "table_id": "74876527-0aa7-4e9c-9c06-aecaa03e02dc",
+            "table_name": "orders",
+            "schema_id": "94e4cbb4-a8bf-44f5-88d3-f367ae7a9d73",
+            "db_id": "f9b445c3-dbb2-4e70-97cc-27e5b5b95f71"
+          },
+          "referenced_columns": [],
+          "created": "2026-12-18T11:40:16.982840Z",
+          "modified": null,
+          "created_by": null,
+          "modified_by": null
+        }
+      ],
+      "count": 7,
+      "total": 7
+    },
+    "sql_attributes": {
+      "data": [],
+      "count": 0,
+      "total": 0
+    }
+  },
+  {
+    "data": {
+      "id": "203b0226-4d2c-4381-b856-0560c40d5437",
+      "name": "Invoice",
+      "description": "Core invoice record",
+      "synonyms": [],
+      "name_certified": false,
+      "description_certified": false,
+      "certification": "pending",
+      "owner_id": null,
+      "zones": [],
+      "table_count": 1,
+      "tables": [
+        {
+          "id": "26c180af-5103-45e6-acfc-cca79d6e8cfe",
+          "name": "invoices",
+          "schema_id": "94e4cbb4-a8bf-44f5-88d3-f367ae7a9d73",
+          "db_id": "f9b445c3-dbb2-4e70-97cc-27e5b5b95f71"
+        }
+      ],
+      "related_terms": [
+        {
+          "id": "e3a7fe4a-997b-42be-b5fd-84617548d821",
+          "name": "Refund Transaction",
+          "description": ""
+        }
+      ],
+      "tags": [],
+      "created": "2026-12-18T11:39:24.893198Z",
+      "modified": null,
+      "created_by": null,
+      "modified_by": null
+    },
+    "column_attributes": {
+      "data": [
+        {
+          "id": "dd58eccf-f4d9-4dd1-9901-c68b85193d18",
+          "name": "Amount",
+          "description": "amount: DECIMAL(12,2) monetary total of the invoice.",
+          "term_name": "Invoice",
+          "source_column": "amount",
+          "datatype": "DECIMAL(12,2)",
+          "table_id": "26c180af-5103-45e6-acfc-cca79d6e8cfe",
+          "sample_values": [
+            "2759.0",
+            "4012.0",
+            "1425.0",
+            "1768.0",
+            "1246.0"
+          ],
+          "certified": false,
+          "zones": [],
+          "tags": [],
+          "primary_column": {
+            "id": "341f1d0d-f750-43af-955a-1ffdbbb8c046",
+            "column_name": "amount",
+            "table_id": "26c180af-5103-45e6-acfc-cca79d6e8cfe",
+            "table_name": "invoices",
+            "schema_id": "94e4cbb4-a8bf-44f5-88d3-f367ae7a9d73",
+            "db_id": "f9b445c3-dbb2-4e70-97cc-27e5b5b95f71"
+          },
+          "referenced_columns": [],
+          "created": "2026-12-18T11:39:24.940210Z",
+          "modified": null,
+          "created_by": null,
+          "modified_by": null
+        },
+        {
+          "id": "d51c0f54-ca98-4095-b0d9-09c673d16ea3",
+          "name": "customerId",
+          "description": "customer_id: INTEGER customer identifier that identifies the customer associated with the invoice.",
+          "term_name": "Invoice",
+          "source_column": "customer_id",
+          "datatype": "INTEGER",
+          "table_id": "26c180af-5103-45e6-acfc-cca79d6e8cfe",
+          "sample_values": [
+            "87",
+            "96",
+            "47",
+            "16",
+            "63"
+          ],
+          "certified": false,
+          "zones": [],
+          "tags": [],
+          "primary_column": {
+            "id": "71eb67dc-d4ac-4bba-ab17-c675eb40bcec",
+            "column_name": "customer_id",
+            "table_id": "26c180af-5103-45e6-acfc-cca79d6e8cfe",
+            "table_name": "invoices",
+            "schema_id": "94e4cbb4-a8bf-44f5-88d3-f367ae7a9d73",
+            "db_id": "f9b445c3-dbb2-4e70-97cc-27e5b5b95f71"
+          },
+          "referenced_columns": [],
+          "created": "2026-12-18T11:44:44.111534Z",
+          "modified": null,
+          "created_by": null,
+          "modified_by": null
+        },
+        {
+          "id": "b9b84f7d-7dc7-47da-8ae6-3156d4bb4f47",
+          "name": "Due Date",
+          "description": "due_at: DATE payment due date and time in YYYY-MM-DD HH:MM:SS format.",
+          "term_name": "Invoice",
+          "source_column": "due_at",
+          "datatype": "DATE",
+          "table_id": "26c180af-5103-45e6-acfc-cca79d6e8cfe",
+          "sample_values": null,
+          "certified": false,
+          "zones": [],
+          "tags": [],
+          "primary_column": {
+            "id": "19e8885d-f9ff-4b95-9dc4-24363cc302db",
+            "column_name": "due_at",
+            "table_id": "26c180af-5103-45e6-acfc-cca79d6e8cfe",
+            "table_name": "invoices",
+            "schema_id": "94e4cbb4-a8bf-44f5-88d3-f367ae7a9d73",
+            "db_id": "f9b445c3-dbb2-4e70-97cc-27e5b5b95f71"
+          },
+          "referenced_columns": [],
+          "created": "2026-12-18T11:39:24.933199Z",
+          "modified": null,
+          "created_by": null,
+          "modified_by": null
+        },
+        {
+          "id": "f1553e34-b768-465a-81f3-008ad61debdd",
+          "name": "Invoice ID",
+          "description": "id: Invoice identifier that identifies the refund linked to the invoice.",
+          "term_name": "Invoice",
+          "source_column": "id",
+          "datatype": "INTEGER",
+          "table_id": "26c180af-5103-45e6-acfc-cca79d6e8cfe",
+          "sample_values": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5"
+          ],
+          "certified": false,
+          "zones": [],
+          "tags": [],
+          "primary_column": {
+            "id": "07445061-4ca0-4342-a6fb-b345eab7c6bc",
+            "column_name": "id",
+            "table_id": "26c180af-5103-45e6-acfc-cca79d6e8cfe",
+            "table_name": "invoices",
+            "schema_id": "94e4cbb4-a8bf-44f5-88d3-f367ae7a9d73",
+            "db_id": "f9b445c3-dbb2-4e70-97cc-27e5b5b95f71"
+          },
+          "referenced_columns": [
+            {
+              "id": "9b42e3b9-0883-49e4-b8f0-35d666c8990a",
+              "column_name": "invoice_id",
+              "table_id": "beab1e29-2993-4ddd-a9d6-4f33847e0093",
+              "table_name": "refunds",
+              "schema_id": "94e4cbb4-a8bf-44f5-88d3-f367ae7a9d73",
+              "db_id": "f9b445c3-dbb2-4e70-97cc-27e5b5b95f71"
+            }
+          ],
+          "created": "2026-12-18T11:39:24.907374Z",
+          "modified": null,
+          "created_by": null,
+          "modified_by": null
+        },
+        {
+          "id": "e8e79bf7-b5cb-46a4-948d-e87cb3cfd9bf",
+          "name": "Issue Date",
+          "description": "issued_at: DATE invoice issuance date and time in YYYY-MM-DD HH:MM:SS format.",
+          "term_name": "Invoice",
+          "source_column": "issued_at",
+          "datatype": "DATE",
+          "table_id": "26c180af-5103-45e6-acfc-cca79d6e8cfe",
+          "sample_values": null,
+          "certified": false,
+          "zones": [],
+          "tags": [],
+          "primary_column": {
+            "id": "b6cecb95-c96c-4aa8-a907-a24bb2e53237",
+            "column_name": "issued_at",
+            "table_id": "26c180af-5103-45e6-acfc-cca79d6e8cfe",
+            "table_name": "invoices",
+            "schema_id": "94e4cbb4-a8bf-44f5-88d3-f367ae7a9d73",
+            "db_id": "f9b445c3-dbb2-4e70-97cc-27e5b5b95f71"
+          },
+          "referenced_columns": [],
+          "created": "2026-12-18T11:39:24.925010Z",
+          "modified": null,
+          "created_by": null,
+          "modified_by": null
+        },
+        {
+          "id": "125cff81-061c-4f7d-926c-f04f8f834a1f",
+          "name": "orderId",
+          "description": "order_id: INTEGER order identifier that identifies the order associated with the invoice.",
+          "term_name": "Invoice",
+          "source_column": "order_id",
+          "datatype": "INTEGER",
+          "table_id": "26c180af-5103-45e6-acfc-cca79d6e8cfe",
+          "sample_values": [
+            "144",
+            "5",
+            "101",
+            "124",
+            "55"
+          ],
+          "certified": false,
+          "zones": [],
+          "tags": [],
+          "primary_column": {
+            "id": "d21c247a-19ab-4957-9c7a-d233b9c404bf",
+            "column_name": "order_id",
+            "table_id": "26c180af-5103-45e6-acfc-cca79d6e8cfe",
+            "table_name": "invoices",
+            "schema_id": "94e4cbb4-a8bf-44f5-88d3-f367ae7a9d73",
+            "db_id": "f9b445c3-dbb2-4e70-97cc-27e5b5b95f71"
+          },
+          "referenced_columns": [],
+          "created": "2026-12-18T11:44:44.117117Z",
+          "modified": null,
+          "created_by": null,
+          "modified_by": null
+        },
+        {
+          "id": "635c6197-39c0-4c39-9dab-ab1b11cce74e",
+          "name": "Period Start",
+          "description": "period_start: DATE billing period start date and time in YYYY-MM-DD HH:MM:SS format.",
+          "term_name": "Invoice",
+          "source_column": "period_start",
+          "datatype": "DATE",
+          "table_id": "26c180af-5103-45e6-acfc-cca79d6e8cfe",
+          "sample_values": null,
+          "certified": false,
+          "zones": [],
+          "tags": [],
+          "primary_column": {
+            "id": "ed8ab053-d1cf-4acd-8be8-8a2b7bc4737c",
+            "column_name": "period_start",
+            "table_id": "26c180af-5103-45e6-acfc-cca79d6e8cfe",
+            "table_name": "invoices",
+            "schema_id": "94e4cbb4-a8bf-44f5-88d3-f367ae7a9d73",
+            "db_id": "f9b445c3-dbb2-4e70-97cc-27e5b5b95f71"
+          },
+          "referenced_columns": [],
+          "created": "2026-12-18T11:39:24.915282Z",
+          "modified": null,
+          "created_by": null,
+          "modified_by": null
+        },
+        {
+          "id": "5a458ac6-5d8f-4de1-a788-50aca95a0fe1",
+          "name": "Status",
+          "description": "status: VARCHAR invoice status reflecting payment state (paid, open, void).",
+          "term_name": "Invoice",
+          "source_column": "status",
+          "datatype": "VARCHAR",
+          "table_id": "26c180af-5103-45e6-acfc-cca79d6e8cfe",
+          "sample_values": [
+            "paid",
+            "open",
+            "void"
+          ],
+          "certified": false,
+          "zones": [],
+          "tags": [],
+          "primary_column": {
+            "id": "1f796b3f-87a1-4854-9db5-1da70ac499ad",
+            "column_name": "status",
+            "table_id": "26c180af-5103-45e6-acfc-cca79d6e8cfe",
+            "table_name": "invoices",
+            "schema_id": "94e4cbb4-a8bf-44f5-88d3-f367ae7a9d73",
+            "db_id": "f9b445c3-dbb2-4e70-97cc-27e5b5b95f71"
+          },
+          "referenced_columns": [],
+          "created": "2026-12-18T11:39:24.948325Z",
+          "modified": null,
+          "created_by": null,
+          "modified_by": null
+        }
+      ],
+      "count": 8,
+      "total": 8
+    },
+    "sql_attributes": {
+      "data": [],
+      "count": 0,
+      "total": 0
+    }
+  },
+  {
+    "data": {
+      "id": "426dbbcc-5712-4959-a094-9cf660f1ef77",
+      "name": "Licence Seat",
+      "description": "",
+      "synonyms": [],
+      "name_certified": false,
+      "description_certified": false,
+      "certification": "pending",
+      "owner_id": null,
+      "zones": [],
+      "table_count": 1,
+      "tables": [
+        {
+          "id": "e999db1d-2e6a-4eee-8bd3-6b592ad13432",
+          "name": "licence_seats",
+          "schema_id": "94e4cbb4-a8bf-44f5-88d3-f367ae7a9d73",
+          "db_id": "f9b445c3-dbb2-4e70-97cc-27e5b5b95f71"
+        }
+      ],
+      "related_terms": [
+        {
+          "id": "8b96d649-1237-42ab-b09e-53e5b0ea62fb",
+          "name": "User Record",
+          "description": "Core entity representing individual users in the system."
+        }
+      ],
+      "tags": [],
+      "created": "2026-12-18T11:40:16.177568Z",
+      "modified": null,
+      "created_by": null,
+      "modified_by": null
+    },
+    "column_attributes": {
+      "data": [
+        {
+          "id": "fb409679-5a85-4820-857f-de56afd7f153",
+          "name": "Assignment Date",
+          "description": "assigned_at records the date and time a licence seat assignment was made, formatted as YYYY-MM-DD HH:MM:SS.",
+          "term_name": "Licence Seat",
+          "source_column": "assigned_at",
+          "datatype": "DATE",
+          "table_id": "e999db1d-2e6a-4eee-8bd3-6b592ad13432",
+          "sample_values": null,
+          "certified": false,
+          "zones": [],
+          "tags": [],
+          "primary_column": {
+            "id": "af185b4f-4c51-4ad3-9201-27163f6404cc",
+            "column_name": "assigned_at",
+            "table_id": "e999db1d-2e6a-4eee-8bd3-6b592ad13432",
+            "table_name": "licence_seats",
+            "schema_id": "94e4cbb4-a8bf-44f5-88d3-f367ae7a9d73",
+            "db_id": "f9b445c3-dbb2-4e70-97cc-27e5b5b95f71"
+          },
+          "referenced_columns": [],
+          "created": "2026-12-18T11:40:16.207259Z",
+          "modified": null,
+          "created_by": null,
+          "modified_by": null
+        },
+        {
+          "id": "3df9e684-8839-4deb-8533-23149cca40ce",
+          "name": "customerId",
+          "description": "customer_id identifies the customer to whom a licence seat is assigned.",
+          "term_name": "Licence Seat",
+          "source_column": "customer_id",
+          "datatype": "INTEGER",
+          "table_id": "e999db1d-2e6a-4eee-8bd3-6b592ad13432",
+          "sample_values": [
+            "5",
+            "56",
+            "19",
+            "16",
+            "55"
+          ],
+          "certified": false,
+          "zones": [],
+          "tags": [],
+          "primary_column": {
+            "id": "96796a70-dffd-40b9-abf5-40d0b24e66c5",
+            "column_name": "customer_id",
+            "table_id": "e999db1d-2e6a-4eee-8bd3-6b592ad13432",
+            "table_name": "licence_seats",
+            "schema_id": "94e4cbb4-a8bf-44f5-88d3-f367ae7a9d73",
+            "db_id": "f9b445c3-dbb2-4e70-97cc-27e5b5b95f71"
+          },
+          "referenced_columns": [],
+          "created": "2026-12-18T11:45:17.728110Z",
+          "modified": null,
+          "created_by": null,
+          "modified_by": null
+        },
+        {
+          "id": "eba3455c-0345-4b5b-bfce-031eaf6c0694",
+          "name": "Revocation Date",
+          "description": "revoked_at records the date and time a licence seat assignment or status was revoked, formatted as YYYY-MM-DD HH:MM:SS.",
+          "term_name": "Licence Seat",
+          "source_column": "revoked_at",
+          "datatype": "DATE",
+          "table_id": "e999db1d-2e6a-4eee-8bd3-6b592ad13432",
+          "sample_values": null,
+          "certified": false,
+          "zones": [],
+          "tags": [],
+          "primary_column": {
+            "id": "ff032616-295b-45de-b3fc-a5f7bc79e284",
+            "column_name": "revoked_at",
+            "table_id": "e999db1d-2e6a-4eee-8bd3-6b592ad13432",
+            "table_name": "licence_seats",
+            "schema_id": "94e4cbb4-a8bf-44f5-88d3-f367ae7a9d73",
+            "db_id": "f9b445c3-dbb2-4e70-97cc-27e5b5b95f71"
+          },
+          "referenced_columns": [],
+          "created": "2026-12-18T11:40:16.215135Z",
+          "modified": null,
+          "created_by": null,
+          "modified_by": null
+        },
+        {
+          "id": "e1aedd42-e835-4c3e-aca5-3cbc2ecb9df1",
+          "name": "Seat ID",
+          "description": "id identifies a unique licence seat.",
+          "term_name": "Licence Seat",
+          "source_column": "id",
+          "datatype": "INTEGER",
+          "table_id": "e999db1d-2e6a-4eee-8bd3-6b592ad13432",
+          "sample_values": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5"
+          ],
+          "certified": false,
+          "zones": [],
+          "tags": [],
+          "primary_column": {
+            "id": "a1aa0689-275c-4a19-948a-f7ae610e0c3c",
+            "column_name": "id",
+            "table_id": "e999db1d-2e6a-4eee-8bd3-6b592ad13432",
+            "table_name": "licence_seats",
+            "schema_id": "94e4cbb4-a8bf-44f5-88d3-f367ae7a9d73",
+            "db_id": "f9b445c3-dbb2-4e70-97cc-27e5b5b95f71"
+          },
+          "referenced_columns": [],
+          "created": "2026-12-18T11:40:16.188800Z",
+          "modified": null,
+          "created_by": null,
+          "modified_by": null
+        },
+        {
+          "id": "1225f2ac-d3a5-4be8-84ec-5d9664339e27",
+          "name": "Seat Status",
+          "description": "status indicates the assignment status of a licence seat (assigned, unassigned, or revoked).",
+          "term_name": "Licence Seat",
+          "source_column": "status",
+          "datatype": "VARCHAR",
+          "table_id": "e999db1d-2e6a-4eee-8bd3-6b592ad13432",
+          "sample_values": [
+            "assigned",
+            "unassigned",
+            "revoked"
+          ],
+          "certified": false,
+          "zones": [],
+          "tags": [],
+          "primary_column": {
+            "id": "79ad82a4-914d-4490-984f-062b2411d695",
+            "column_name": "status",
+            "table_id": "e999db1d-2e6a-4eee-8bd3-6b592ad13432",
+            "table_name": "licence_seats",
+            "schema_id": "94e4cbb4-a8bf-44f5-88d3-f367ae7a9d73",
+            "db_id": "f9b445c3-dbb2-4e70-97cc-27e5b5b95f71"
+          },
+          "referenced_columns": [],
+          "created": "2026-12-18T11:40:16.198394Z",
+          "modified": null,
+          "created_by": null,
+          "modified_by": null
+        }
+      ],
+      "count": 5,
+      "total": 5
+    },
+    "sql_attributes": {
+      "data": [],
+      "count": 0,
+      "total": 0
+    }
+  },
+  {
+    "data": {
+      "id": "e3a7fe4a-997b-42be-b5fd-84617548d821",
+      "name": "Refund Transaction",
+      "description": "",
+      "synonyms": [],
+      "name_certified": false,
+      "description_certified": false,
+      "certification": "pending",
+      "owner_id": null,
+      "zones": [],
+      "table_count": 1,
+      "tables": [
+        {
+          "id": "beab1e29-2993-4ddd-a9d6-4f33847e0093",
+          "name": "refunds",
+          "schema_id": "94e4cbb4-a8bf-44f5-88d3-f367ae7a9d73",
+          "db_id": "f9b445c3-dbb2-4e70-97cc-27e5b5b95f71"
+        }
+      ],
+      "related_terms": [
+        {
+          "id": "203b0226-4d2c-4381-b856-0560c40d5437",
+          "name": "Invoice",
+          "description": "Core invoice record"
+        }
+      ],
+      "tags": [],
+      "created": "2026-12-18T11:41:00.593799Z",
+      "modified": null,
+      "created_by": null,
+      "modified_by": null
+    },
+    "column_attributes": {
+      "data": [
+        {
+          "id": "53d33016-e329-433b-92c8-a24dbeab3e2c",
+          "name": "Created At",
+          "description": "records the refund transaction creation date and time in YYYY-MM-DD HH:MM:SS format.",
+          "term_name": "Refund Transaction",
+          "source_column": "created_at",
+          "datatype": "DATE",
+          "table_id": "beab1e29-2993-4ddd-a9d6-4f33847e0093",
+          "sample_values": null,
+          "certified": false,
+          "zones": [],
+          "tags": [],
+          "primary_column": {
+            "id": "eb079312-1730-4499-8937-3d5e8f24cb76",
+            "column_name": "created_at",
+            "table_id": "beab1e29-2993-4ddd-a9d6-4f33847e0093",
+            "table_name": "refunds",
+            "schema_id": "94e4cbb4-a8bf-44f5-88d3-f367ae7a9d73",
+            "db_id": "f9b445c3-dbb2-4e70-97cc-27e5b5b95f71"
+          },
+          "referenced_columns": [],
+          "created": "2026-12-18T11:41:00.612921Z",
+          "modified": null,
+          "created_by": null,
+          "modified_by": null
+        },
+        {
+          "id": "66c9de26-16d9-41fb-8abe-194c5c018c2b",
+          "name": "Record ID",
+          "description": "uniquely identifies each refund transaction record.",
+          "term_name": "Refund Transaction",
+          "source_column": "id",
+          "datatype": "INTEGER",
+          "table_id": "beab1e29-2993-4ddd-a9d6-4f33847e0093",
+          "sample_values": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5"
+          ],
+          "certified": false,
+          "zones": [],
+          "tags": [],
+          "primary_column": {
+            "id": "640e56b9-7f12-4212-b759-d973f8664f9e",
+            "column_name": "id",
+            "table_id": "beab1e29-2993-4ddd-a9d6-4f33847e0093",
+            "table_name": "refunds",
+            "schema_id": "94e4cbb4-a8bf-44f5-88d3-f367ae7a9d73",
+            "db_id": "f9b445c3-dbb2-4e70-97cc-27e5b5b95f71"
+          },
+          "referenced_columns": [],
+          "created": "2026-12-18T11:41:00.604326Z",
+          "modified": null,
+          "created_by": null,
+          "modified_by": null
+        },
+        {
+          "id": "d25e725c-0e0b-4363-b803-0d512f3146b7",
+          "name": "Refund Amount",
+          "description": "captures the refund monetary value with two decimal places.",
+          "term_name": "Refund Transaction",
+          "source_column": "amount",
+          "datatype": "DECIMAL(12,2)",
+          "table_id": "beab1e29-2993-4ddd-a9d6-4f33847e0093",
+          "sample_values": [
+            "1360.0",
+            "1423.0",
+            "496.75",
+            "854.0",
+            "1379.5"
+          ],
+          "certified": false,
+          "zones": [],
+          "tags": [],
+          "primary_column": {
+            "id": "b4938c75-7348-4b81-b80c-8df367341f40",
+            "column_name": "amount",
+            "table_id": "beab1e29-2993-4ddd-a9d6-4f33847e0093",
+            "table_name": "refunds",
+            "schema_id": "94e4cbb4-a8bf-44f5-88d3-f367ae7a9d73",
+            "db_id": "f9b445c3-dbb2-4e70-97cc-27e5b5b95f71"
+          },
+          "referenced_columns": [],
+          "created": "2026-12-18T11:41:00.620303Z",
+          "modified": null,
+          "created_by": null,
+          "modified_by": null
+        },
+        {
+          "id": "642f3de4-c0a8-48a9-8351-785a8731de92",
+          "name": "Transaction Kind",
+          "description": "classifies the refund adjustment type, such as refund or credit.",
+          "term_name": "Refund Transaction",
+          "source_column": "kind",
+          "datatype": "VARCHAR",
+          "table_id": "beab1e29-2993-4ddd-a9d6-4f33847e0093",
+          "sample_values": [
+            "refund",
+            "credit"
+          ],
+          "certified": false,
+          "zones": [],
+          "tags": [],
+          "primary_column": {
+            "id": "4362cb7e-8b35-41f5-bf94-ec40b7168637",
+            "column_name": "kind",
+            "table_id": "beab1e29-2993-4ddd-a9d6-4f33847e0093",
+            "table_name": "refunds",
+            "schema_id": "94e4cbb4-a8bf-44f5-88d3-f367ae7a9d73",
+            "db_id": "f9b445c3-dbb2-4e70-97cc-27e5b5b95f71"
+          },
+          "referenced_columns": [],
+          "created": "2026-12-18T11:41:00.627271Z",
+          "modified": null,
+          "created_by": null,
+          "modified_by": null
+        },
+        {
+          "id": "91caa824-0057-460d-9718-96b810682e3d",
+          "name": "Transaction Status",
+          "description": "indicates the current processing state of the refund, such as processed or rejected.",
+          "term_name": "Refund Transaction",
+          "source_column": "status",
+          "datatype": "VARCHAR",
+          "table_id": "beab1e29-2993-4ddd-a9d6-4f33847e0093",
+          "sample_values": [
+            "processed",
+            "rejected"
+          ],
+          "certified": false,
+          "zones": [],
+          "tags": [],
+          "primary_column": {
+            "id": "9dd54b36-bec6-42df-80a3-277dae5c45f8",
+            "column_name": "status",
+            "table_id": "beab1e29-2993-4ddd-a9d6-4f33847e0093",
+            "table_name": "refunds",
+            "schema_id": "94e4cbb4-a8bf-44f5-88d3-f367ae7a9d73",
+            "db_id": "f9b445c3-dbb2-4e70-97cc-27e5b5b95f71"
+          },
+          "referenced_columns": [],
+          "created": "2026-12-18T11:41:00.636150Z",
+          "modified": null,
+          "created_by": null,
+          "modified_by": null
+        }
+      ],
+      "count": 5,
+      "total": 5
+    },
+    "sql_attributes": {
+      "data": [],
+      "count": 0,
+      "total": 0
+    }
+  },
+  {
+    "data": {
+      "id": "f26cc92b-da6e-4020-9163-509cb93872e7",
+      "name": "User Login",
+      "description": "Represents a single user login event to the system",
+      "synonyms": [],
+      "name_certified": false,
+      "description_certified": false,
+      "certification": "pending",
+      "owner_id": null,
+      "zones": [],
+      "table_count": 1,
+      "tables": [
+        {
+          "id": "602c3585-0929-4c61-bc66-044d0271d3f5",
+          "name": "logins",
+          "schema_id": "94e4cbb4-a8bf-44f5-88d3-f367ae7a9d73",
+          "db_id": "f9b445c3-dbb2-4e70-97cc-27e5b5b95f71"
+        }
+      ],
+      "related_terms": [],
+      "tags": [],
+      "created": "2026-12-18T11:40:16.550122Z",
+      "modified": null,
+      "created_by": null,
+      "modified_by": null
+    },
+    "column_attributes": {
+      "data": [
+        {
+          "id": "8cf0872c-027a-4aa4-9b31-4aafde629b3c",
+          "name": "Client Type",
+          "description": "Records the device platform (web, desktop, or mobile) used for each login event.",
+          "term_name": "User Login",
+          "source_column": "client",
+          "datatype": "VARCHAR",
+          "table_id": "602c3585-0929-4c61-bc66-044d0271d3f5",
+          "sample_values": [
+            "web",
+            "desktop",
+            "mobile"
+          ],
+          "certified": false,
+          "zones": [],
+          "tags": [],
+          "primary_column": {
+            "id": "ef943044-c48c-4640-a896-95b5ea145bec",
+            "column_name": "client",
+            "table_id": "602c3585-0929-4c61-bc66-044d0271d3f5",
+            "table_name": "logins",
+            "schema_id": "94e4cbb4-a8bf-44f5-88d3-f367ae7a9d73",
+            "db_id": "f9b445c3-dbb2-4e70-97cc-27e5b5b95f71"
+          },
+          "referenced_columns": [],
+          "created": "2026-12-18T11:40:16.593760Z",
+          "modified": null,
+          "created_by": null,
+          "modified_by": null
+        },
+        {
+          "id": "0ee72493-2ae0-4d87-8b30-e11f04e8c565",
+          "name": "Login Timestamp",
+          "description": "Records the exact date and time of each login event in YYYY-MM-DD HH:MM:SS format.",
+          "term_name": "User Login",
+          "source_column": "logged_in_at",
+          "datatype": "TIMESTAMP",
+          "table_id": "602c3585-0929-4c61-bc66-044d0271d3f5",
+          "sample_values": null,
+          "certified": false,
+          "zones": [],
+          "tags": [],
+          "primary_column": {
+            "id": "2b4b9ee5-02b0-4a7e-b737-7565c637c649",
+            "column_name": "logged_in_at",
+            "table_id": "602c3585-0929-4c61-bc66-044d0271d3f5",
+            "table_name": "logins",
+            "schema_id": "94e4cbb4-a8bf-44f5-88d3-f367ae7a9d73",
+            "db_id": "f9b445c3-dbb2-4e70-97cc-27e5b5b95f71"
+          },
+          "referenced_columns": [],
+          "created": "2026-12-18T11:40:16.583259Z",
+          "modified": null,
+          "created_by": null,
+          "modified_by": null
+        },
+        {
+          "id": "92919d0e-7bd4-429c-8bd5-f9ba6370a744",
+          "name": "Record ID",
+          "description": "Serves as a unique sequential identifier for each login event, using integer values 1 through 5 to distinguish individual records.",
+          "term_name": "User Login",
+          "source_column": "id",
+          "datatype": "INTEGER",
+          "table_id": "602c3585-0929-4c61-bc66-044d0271d3f5",
+          "sample_values": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5"
+          ],
+          "certified": false,
+          "zones": [],
+          "tags": [],
+          "primary_column": {
+            "id": "c708b96a-860b-4092-8ac8-ab0d543d0488",
+            "column_name": "id",
+            "table_id": "602c3585-0929-4c61-bc66-044d0271d3f5",
+            "table_name": "logins",
+            "schema_id": "94e4cbb4-a8bf-44f5-88d3-f367ae7a9d73",
+            "db_id": "f9b445c3-dbb2-4e70-97cc-27e5b5b95f71"
+          },
+          "referenced_columns": [],
+          "created": "2026-12-18T11:40:16.563122Z",
+          "modified": null,
+          "created_by": null,
+          "modified_by": null
+        },
+        {
+          "id": "abb50a35-46eb-443f-8b6a-3df578834e5d",
+          "name": "userId",
+          "description": "Identifies the user associated with each login event using integer values such as 32, 25, 18, 7, and 16.",
+          "term_name": "User Login",
+          "source_column": "user_id",
+          "datatype": "INTEGER",
+          "table_id": "602c3585-0929-4c61-bc66-044d0271d3f5",
+          "sample_values": [
+            "32",
+            "25",
+            "18",
+            "7",
+            "16"
+          ],
+          "certified": false,
+          "zones": [],
+          "tags": [],
+          "primary_column": {
+            "id": "fcbc4f85-a443-4502-ac4d-c61fcc4cd86b",
+            "column_name": "user_id",
+            "table_id": "602c3585-0929-4c61-bc66-044d0271d3f5",
+            "table_name": "logins",
+            "schema_id": "94e4cbb4-a8bf-44f5-88d3-f367ae7a9d73",
+            "db_id": "f9b445c3-dbb2-4e70-97cc-27e5b5b95f71"
+          },
+          "referenced_columns": [],
+          "created": "2026-12-18T11:44:49.061270Z",
+          "modified": null,
+          "created_by": null,
+          "modified_by": null
+        }
+      ],
+      "count": 4,
+      "total": 4
+    },
+    "sql_attributes": {
+      "data": [],
+      "count": 0,
+      "total": 0
+    }
+  },
+  {
+    "data": {
+      "id": "8b96d649-1237-42ab-b09e-53e5b0ea62fb",
+      "name": "User Record",
+      "description": "Core entity representing individual users in the system.",
+      "synonyms": [],
+      "name_certified": false,
+      "description_certified": false,
+      "certification": "pending",
+      "owner_id": null,
+      "zones": [],
+      "table_count": 1,
+      "tables": [
+        {
+          "id": "e322cdb2-925e-418b-b28b-1d2735b715c5",
+          "name": "users",
+          "schema_id": "94e4cbb4-a8bf-44f5-88d3-f367ae7a9d73",
+          "db_id": "f9b445c3-dbb2-4e70-97cc-27e5b5b95f71"
+        }
+      ],
+      "related_terms": [
+        {
+          "id": "426dbbcc-5712-4959-a094-9cf660f1ef77",
+          "name": "Licence Seat",
+          "description": ""
+        }
+      ],
+      "tags": [],
+      "created": "2026-12-18T11:41:01.009139Z",
+      "modified": null,
+      "created_by": null,
+      "modified_by": null
+    },
+    "column_attributes": {
+      "data": [
+        {
+          "id": "d1d1227e-6fc1-4fce-b5af-5f457e324f42",
+          "name": "accountId",
+          "description": "account_id identifies the account associated with each user record.",
+          "term_name": "User Record",
+          "source_column": "account_id",
+          "datatype": "INTEGER",
+          "table_id": "e322cdb2-925e-418b-b28b-1d2735b715c5",
+          "sample_values": [
+            "19",
+            "5",
+            "56",
+            "55",
+            "16"
+          ],
+          "certified": false,
+          "zones": [],
+          "tags": [],
+          "primary_column": {
+            "id": "02e3865b-19ef-4ae5-abc3-61f16b35c742",
+            "column_name": "account_id",
+            "table_id": "e322cdb2-925e-418b-b28b-1d2735b715c5",
+            "table_name": "users",
+            "schema_id": "94e4cbb4-a8bf-44f5-88d3-f367ae7a9d73",
+            "db_id": "f9b445c3-dbb2-4e70-97cc-27e5b5b95f71"
+          },
+          "referenced_columns": [],
+          "created": "2026-12-18T11:45:11.338425Z",
+          "modified": null,
+          "created_by": null,
+          "modified_by": null
+        },
+        {
+          "id": "65f6523e-3464-4345-926f-72d85641cd27",
+          "name": "Created At",
+          "description": "created_at records the user account creation date in YYYY-MM-DD HH:MM:SS format.",
+          "term_name": "User Record",
+          "source_column": "created_at",
+          "datatype": "DATE",
+          "table_id": "e322cdb2-925e-418b-b28b-1d2735b715c5",
+          "sample_values": null,
+          "certified": false,
+          "zones": [],
+          "tags": [],
+          "primary_column": {
+            "id": "f0aba29d-4f7c-4b60-952e-e532ef4ee4a1",
+            "column_name": "created_at",
+            "table_id": "e322cdb2-925e-418b-b28b-1d2735b715c5",
+            "table_name": "users",
+            "schema_id": "94e4cbb4-a8bf-44f5-88d3-f367ae7a9d73",
+            "db_id": "f9b445c3-dbb2-4e70-97cc-27e5b5b95f71"
+          },
+          "referenced_columns": [],
+          "created": "2026-12-18T11:41:01.030133Z",
+          "modified": null,
+          "created_by": null,
+          "modified_by": null
+        },
+        {
+          "id": "b2ba9d88-4bf2-476f-aca0-1c0cfaf92d8e",
+          "name": "User Email",
+          "description": "email stores each user's email address as a string value.",
+          "term_name": "User Record",
+          "source_column": "email",
+          "datatype": "VARCHAR",
+          "table_id": "e322cdb2-925e-418b-b28b-1d2735b715c5",
+          "sample_values": [
+            "user1@juniperridge.example",
+            "user2@juniperridge.example",
+            "user3@juniperridge.example",
+            "user4@juniperridge.example",
+            "user5@juniperridge.example"
+          ],
+          "certified": false,
+          "zones": [],
+          "tags": [],
+          "primary_column": {
+            "id": "52160a0d-669d-4edd-b482-80dd80ff2f87",
+            "column_name": "email",
+            "table_id": "e322cdb2-925e-418b-b28b-1d2735b715c5",
+            "table_name": "users",
+            "schema_id": "94e4cbb4-a8bf-44f5-88d3-f367ae7a9d73",
+            "db_id": "f9b445c3-dbb2-4e70-97cc-27e5b5b95f71"
+          },
+          "referenced_columns": [],
+          "created": "2026-12-18T11:41:01.023758Z",
+          "modified": null,
+          "created_by": null,
+          "modified_by": null
+        },
+        {
+          "id": "6f9d1c81-ab65-45ba-84d1-9bbd19326720",
+          "name": "User ID",
+          "description": "id uniquely identifies each user and assigns that user to a licence seat.",
+          "term_name": "User Record",
+          "source_column": "id",
+          "datatype": "INTEGER",
+          "table_id": "e322cdb2-925e-418b-b28b-1d2735b715c5",
+          "sample_values": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5"
+          ],
+          "certified": false,
+          "zones": [],
+          "tags": [],
+          "primary_column": {
+            "id": "67a74992-c685-4fbf-ba0e-2df879456f5d",
+            "column_name": "id",
+            "table_id": "e322cdb2-925e-418b-b28b-1d2735b715c5",
+            "table_name": "users",
+            "schema_id": "94e4cbb4-a8bf-44f5-88d3-f367ae7a9d73",
+            "db_id": "f9b445c3-dbb2-4e70-97cc-27e5b5b95f71"
+          },
+          "referenced_columns": [
+            {
+              "id": "4325c933-04e5-4d08-ae45-78011b81a4ce",
+              "column_name": "user_id",
+              "table_id": "e999db1d-2e6a-4eee-8bd3-6b592ad13432",
+              "table_name": "licence_seats",
+              "schema_id": "94e4cbb4-a8bf-44f5-88d3-f367ae7a9d73",
+              "db_id": "f9b445c3-dbb2-4e70-97cc-27e5b5b95f71"
+            }
+          ],
+          "created": "2026-12-18T11:41:01.017613Z",
+          "modified": null,
+          "created_by": null,
+          "modified_by": null
+        }
+      ],
+      "count": 4,
+      "total": 4
+    },
+    "sql_attributes": {
+      "data": [],
+      "count": 0,
+      "total": 0
+    }
+  }
+]

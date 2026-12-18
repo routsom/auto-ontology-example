@@ -1,0 +1,758 @@
+version: 0.2.0.dev0
+name: northwind
+datasets:
+- name: account
+  source: northwind.main.accounts
+  description: 'A row in accounts: the commercial relationship Sales Operations manages.
+    One account can own several billing entities. This is what Sales calls a ''customer'',
+    but it is not a customer: the certified Customer is a billing entity. Owner: Sales
+    Operations.'
+  fields:
+  - name: account_id
+    expression:
+      dialects:
+      - dialect: ANSI_SQL
+        expression: id
+    datatype: Integer
+    description: The account ID uniquely identifies each business account record as
+      a numeric primary key.
+  - name: account_name
+    expression:
+      dialects:
+      - dialect: ANSI_SQL
+        expression: name
+    datatype: String
+    description: The account name represents the official business or trade name identifying
+      the account entity.
+  - name: account_created_at
+    expression:
+      dialects:
+      - dialect: ANSI_SQL
+        expression: created_at
+    datatype: Date
+    description: The account creation timestamp records the date and time the account
+      was established in YYYY-MM-DD HH:MM:SS format.
+  - name: account_segment
+    expression:
+      dialects:
+      - dialect: ANSI_SQL
+        expression: segment
+    datatype: String
+    description: The account segment classifies the account into a market tier such
+      as smb, mid-market, or enterprise.
+  - name: account_region
+    expression:
+      dialects:
+      - dialect: ANSI_SQL
+        expression: region
+    datatype: String
+    description: The account region specifies the geographic operating area using
+      codes such as NA, EMEA, or APAC.
+- name: billing_entity
+  source: northwind.main.billing_entities
+  description: 'A billing entity, one per invoice account. Certified meaning of ''Customer''
+    (owner: Finance, Revenue Accounting): a customer is a billing entity, not an account;
+    one account can own several billing entities and each is a separate customer.
+    Customers in a period: distinct billing entities with at least one non-void invoice
+    whose period_start falls in the period; with no period, at least one non-void
+    invoice ever. New customers in a period: billing entities whose earliest non-void
+    invoice has period_start in that period. billing_entities.status is administrative
+    and does not decide whether something is a customer. A billing entity never invoiced
+    is not a customer.'
+  unique_keys:
+  - - id
+  fields:
+  - name: legal_name
+    expression:
+      dialects:
+      - dialect: ANSI_SQL
+        expression: legal_name
+    datatype: String
+    description: Stores the official legal name of the billing entity.
+  - name: account_id
+    expression:
+      dialects:
+      - dialect: ANSI_SQL
+        expression: account_id
+    datatype: Integer
+    description: The account (accounts.id) that owns this entity.
+  - name: status
+    expression:
+      dialects:
+      - dialect: ANSI_SQL
+        expression: status
+    datatype: String
+    description: Administrative state of the legal entity (active or closed). Does
+      not decide whether it is a customer.
+  - name: id
+    expression:
+      dialects:
+      - dialect: ANSI_SQL
+        expression: id
+    datatype: Integer
+    description: Uniquely identifies a billing entity; invoices.customer_id and orders.billing_entity_id
+      point here.
+  - name: country
+    expression:
+      dialects:
+      - dialect: ANSI_SQL
+        expression: country
+    datatype: String
+    description: Stores the two-letter country code for the billing entity's location.
+  - name: created_date
+    expression:
+      dialects:
+      - dialect: ANSI_SQL
+        expression: created_at
+    datatype: Date
+    description: Captures the date and time when the billing entity record was created,
+      formatted as YYYY-MM-DD HH:MM:SS.
+  - name: customer_first_invoice_month
+    expression:
+      dialects:
+      - dialect: ANSI_SQL
+        expression: customer_id
+    custom_extensions:
+    - vendor_name: NVIDIA_AUTO_ONTOLOGY
+      data: '{"entity":"sql_attribute","id":"7421753c-40b6-4c13-a019-d24af2b2c022","ossie_expression":"customer_id","sql":"SELECT
+        customer_id AS billing_entity_id, MIN(period_start) AS first_period FROM invoices
+        WHERE status IN (''paid'', ''open'') GROUP BY customer_id","sql_column_is":["71eb67dc-d4ac-4bba-ab17-c675eb40bcec","1f796b3f-87a1-4854-9db5-1da70ac499ad","ed8ab053-d1cf-4acd-8be8-8a2b7bc4737c"],"sql_source":"manual","term_id":"97a3861e-dbb6-4235-8d4b-73651c16276c"}'
+    description: Each customer's earliest non-void invoice month. New customers in
+      a period are the billing entities whose first_period falls in it.
+  - name: customers
+    expression:
+      dialects:
+      - dialect: ANSI_SQL
+        expression: COUNT(DISTINCT customer_id)
+    custom_extensions:
+    - vendor_name: NVIDIA_AUTO_ONTOLOGY
+      data: '{"entity":"sql_attribute","id":"75c8fcb7-fd7f-4ee9-80dc-756311f2e89f","ossie_expression":"COUNT(DISTINCT
+        customer_id)","sql":"SELECT COUNT(DISTINCT customer_id) AS customers FROM
+        invoices WHERE status IN (''paid'', ''open'')","sql_column_is":["1f796b3f-87a1-4854-9db5-1da70ac499ad","71eb67dc-d4ac-4bba-ab17-c675eb40bcec"],"sql_source":"manual","term_id":"97a3861e-dbb6-4235-8d4b-73651c16276c"}'
+    description: 'Certified customer count with no period: distinct billing entities
+      with a non-void invoice ever. For a period, also require period_start in the
+      period. Non-void means status IN (''paid'', ''open'').'
+- name: invoice
+  source: northwind.main.invoices
+  description: 'A row in invoices: one bill to a billing entity for one service month.
+    Certified meaning of ''Revenue'' (owner: Finance, Revenue Accounting): recognised
+    revenue, net of refunds and credits. Revenue for a period = sum of invoices.amount
+    for non-void invoices (status IN (''paid'', ''open'')) whose period_start falls
+    in the period, minus sum of refunds.amount for refunds with status = ''processed''
+    whose created_at falls in the period (both kind = ''refund'' and kind = ''credit'').
+    Revenue is attributed to the service month (period_start), not the issue date.
+    Revenue for a billing entity or account restricts both parts to that entity''s
+    invoices and the refunds on them. Not revenue: orders.amount (Bookings), gross
+    invoiced amount, or cash collected.'
+  unique_keys:
+  - - invoice_id
+  fields:
+  - name: order_id
+    expression:
+      dialects:
+      - dialect: ANSI_SQL
+        expression: order_id
+    datatype: Integer
+    description: 'order_id: INTEGER order identifier that identifies the order associated
+      with the invoice.'
+  - name: status
+    expression:
+      dialects:
+      - dialect: ANSI_SQL
+        expression: status
+    datatype: String
+    description: 'Invoice state: paid, open or void. Non-void invoices (paid or open)
+      count for revenue and customers; void invoices count for nothing.'
+  - name: period_start
+    expression:
+      dialects:
+      - dialect: ANSI_SQL
+        expression: period_start
+    datatype: Date
+    description: First day of the service month the invoice covers. Revenue and customers
+      are attributed to this month, not to issued_at.
+  - name: due_date
+    expression:
+      dialects:
+      - dialect: ANSI_SQL
+        expression: due_at
+    datatype: Date
+    description: 'due_at: DATE payment due date and time in YYYY-MM-DD HH:MM:SS format.'
+  - name: customer_id
+    expression:
+      dialects:
+      - dialect: ANSI_SQL
+        expression: customer_id
+    datatype: Integer
+    description: The billing entity (billing_entities.id) billed. In invoices, customer_id
+      is a billing entity id, which is the certified customer.
+  - name: amount
+    expression:
+      dialects:
+      - dialect: ANSI_SQL
+        expression: amount
+    datatype: Decimal
+    description: 'amount: DECIMAL(12,2) monetary total of the invoice.'
+  - name: issue_date
+    expression:
+      dialects:
+      - dialect: ANSI_SQL
+        expression: issued_at
+    datatype: Date
+    description: When the invoice was issued. Not used to attribute revenue (use period_start).
+  - name: invoice_id
+    expression:
+      dialects:
+      - dialect: ANSI_SQL
+        expression: id
+    datatype: Integer
+    description: Uniquely identifies an invoice; refunds.invoice_id points here.
+  - name: revenue_by_month
+    expression:
+      dialects:
+      - dialect: ANSI_SQL
+        expression: month
+    custom_extensions:
+    - vendor_name: NVIDIA_AUTO_ONTOLOGY
+      data: '{"entity":"sql_attribute","id":"507f4636-deea-4def-bef1-73546c8596aa","ossie_expression":"month","sql":"SELECT
+        month, SUM(amount) AS revenue FROM (SELECT date_trunc(''month'', period_start)
+        AS month, amount FROM invoices WHERE status IN (''paid'', ''open'') UNION
+        ALL SELECT date_trunc(''month'', created_at) AS month, -amount AS amount FROM
+        refunds WHERE status = ''processed'') AS movements GROUP BY month","sql_column_is":["b4938c75-7348-4b81-b80c-8df367341f40","ed8ab053-d1cf-4acd-8be8-8a2b7bc4737c","341f1d0d-f750-43af-955a-1ffdbbb8c046","1f796b3f-87a1-4854-9db5-1da70ac499ad","9dd54b36-bec6-42df-80a3-277dae5c45f8","eb079312-1730-4499-8937-3d5e8f24cb76"],"sql_source":"manual","term_id":"203b0226-4d2c-4381-b856-0560c40d5437"}'
+    description: 'Certified revenue per calendar month: non-void invoice amounts by
+      period_start month, minus processed refunds (refunds and credits) by created_at
+      month. For another period, apply the same two date filters to that period.'
+- name: licence_seat
+  source: northwind.main.licence_seats
+  description: 'A licence seat owned by an account (licence_seats.customer_id is an
+    account id), optionally assigned to a user. Seat holder (owner: Sales Operations):
+    a user with a seat currently assigned, status = ''assigned'' with a non-null user_id.
+    This is what Sales calls an ''active user'', but it is not an active user.'
+  fields:
+  - name: seat_status
+    expression:
+      dialects:
+      - dialect: ANSI_SQL
+        expression: status
+    datatype: String
+    description: status indicates the assignment status of a licence seat (assigned,
+      unassigned, or revoked).
+  - name: customer_id
+    expression:
+      dialects:
+      - dialect: ANSI_SQL
+        expression: customer_id
+    datatype: Integer
+    description: The account (accounts.id) that owns the seat. In licence_seats, customer_id
+      is an account id, not a billing entity.
+  - name: seat_id
+    expression:
+      dialects:
+      - dialect: ANSI_SQL
+        expression: id
+    datatype: Integer
+    description: id identifies a unique licence seat.
+  - name: revocation_date
+    expression:
+      dialects:
+      - dialect: ANSI_SQL
+        expression: revoked_at
+    datatype: Date
+    description: revoked_at records the date and time a licence seat assignment or
+      status was revoked, formatted as YYYY-MM-DD HH:MM:SS.
+  - name: assignment_date
+    expression:
+      dialects:
+      - dialect: ANSI_SQL
+        expression: assigned_at
+    datatype: Date
+    description: assigned_at records the date and time a licence seat assignment was
+      made, formatted as YYYY-MM-DD HH:MM:SS.
+  - name: seat_holders
+    expression:
+      dialects:
+      - dialect: ANSI_SQL
+        expression: COUNT(DISTINCT user_id)
+    custom_extensions:
+    - vendor_name: NVIDIA_AUTO_ONTOLOGY
+      data: '{"entity":"sql_attribute","id":"f7838471-000a-4057-b34b-f3d809578f0c","ossie_expression":"COUNT(DISTINCT
+        user_id)","sql":"SELECT COUNT(DISTINCT user_id) AS seat_holders FROM licence_seats
+        WHERE status = ''assigned'' AND user_id IS NOT NULL","sql_column_is":["79ad82a4-914d-4490-984f-062b2411d695","4325c933-04e5-4d08-ae45-78011b81a4ce"],"sql_source":"manual","term_id":"426dbbcc-5712-4959-a094-9cf660f1ef77"}'
+    description: 'Seat holders (Sales Operations): users with a seat currently assigned.
+      Not active users.'
+  - name: user_id
+    expression:
+      dialects:
+      - dialect: ANSI_SQL
+        expression: user_id
+    datatype: Integer
+    custom_extensions:
+    - vendor_name: NVIDIA_AUTO_ONTOLOGY
+      data: '{"entity":"key_column"}'
+- name: login
+  source: northwind.main.logins
+  description: 'A row in logins: one user signing in. Certified meaning of ''Active
+    user'' (owner: Product Analytics, agreed with Finance): a user who logged in during
+    the last 30 days. Active users as of a date D: distinct logins.user_id with logged_in_at
+    >= D - 29 days and logged_in_at < D + 1 day, the 30 calendar days ending on and
+    including D. Active users for a month or quarter: active users as of its last
+    day. A user who merely has a seat assigned is not an active user.'
+  fields:
+  - name: login_timestamp
+    expression:
+      dialects:
+      - dialect: ANSI_SQL
+        expression: logged_in_at
+    datatype: DateTime
+    description: Records the exact date and time of each login event in YYYY-MM-DD
+      HH:MM:SS format.
+  - name: client_type
+    expression:
+      dialects:
+      - dialect: ANSI_SQL
+        expression: client
+    datatype: String
+    description: Records the device platform (web, desktop, or mobile) used for each
+      login event.
+  - name: record_id
+    expression:
+      dialects:
+      - dialect: ANSI_SQL
+        expression: id
+    datatype: Integer
+    description: Uniquely identifies one login event.
+  - name: user_id
+    expression:
+      dialects:
+      - dialect: ANSI_SQL
+        expression: user_id
+    datatype: Integer
+    description: The user (users.id) who logged in.
+  - name: active_users
+    expression:
+      dialects:
+      - dialect: ANSI_SQL
+        expression: COUNT(DISTINCT user_id)
+    custom_extensions:
+    - vendor_name: NVIDIA_AUTO_ONTOLOGY
+      data: '{"entity":"sql_attribute","id":"5ef63b04-cf12-4f04-a6f6-74710dcacab5","ossie_expression":"COUNT(DISTINCT
+        user_id)","sql":"SELECT COUNT(DISTINCT user_id) AS active_users FROM logins
+        WHERE logged_in_at >= current_date - INTERVAL 29 DAY AND logged_in_at < current_date
+        + INTERVAL 1 DAY","sql_column_is":["fcbc4f85-a443-4502-ac4d-c61fcc4cd86b","2b4b9ee5-02b0-4a7e-b737-7565c637c649"],"sql_source":"manual","term_id":"f26cc92b-da6e-4020-9163-509cb93872e7"}'
+    description: 'Certified active users as of a date D: distinct users with a login
+      in the 30 days ending on and including D. Shown for D = current_date; replace
+      it with D. For a month or quarter, D is its last day.'
+- name: order
+  source: northwind.main.orders
+  description: 'A row in orders: a contract Sales booked. Bookings (owner: Sales Operations)
+    is orders.amount for orders with status = ''signed'', attributed to the month
+    of signed_at; cancelled and pending orders were never signed. Bookings is what
+    Sales calls ''revenue'', but it is not revenue.'
+  fields:
+  - name: signed_date
+    expression:
+      dialects:
+      - dialect: ANSI_SQL
+        expression: signed_at
+    datatype: Date
+    description: When the order was signed; null for pending and cancelled orders.
+      Bookings are attributed to this month.
+  - name: term_months
+    expression:
+      dialects:
+      - dialect: ANSI_SQL
+        expression: term_months
+    datatype: Integer
+    description: term_months defines the contract duration in months.
+  - name: status
+    expression:
+      dialects:
+      - dialect: ANSI_SQL
+        expression: status
+    datatype: String
+    description: 'Order state: signed, pending or cancelled. Only signed orders are
+      bookings.'
+  - name: customer_id
+    expression:
+      dialects:
+      - dialect: ANSI_SQL
+        expression: customer_id
+    datatype: Integer
+    description: The account (accounts.id) that signed the order. In orders, customer_id
+      is an account id, not a billing entity.
+  - name: created_date
+    expression:
+      dialects:
+      - dialect: ANSI_SQL
+        expression: created_at
+    datatype: Date
+    description: created_at records the contract creation date in YYYY-MM-DD HH:MM:SS
+      format.
+  - name: amount
+    expression:
+      dialects:
+      - dialect: ANSI_SQL
+        expression: amount
+    datatype: Decimal
+    description: Booked contract value of the order (Bookings), not revenue.
+  - name: contract_id
+    expression:
+      dialects:
+      - dialect: ANSI_SQL
+        expression: id
+    datatype: Integer
+    description: id uniquely identifies each contract record as a numeric key.
+  - name: bookings_by_month
+    expression:
+      dialects:
+      - dialect: ANSI_SQL
+        expression: DATE_TRUNC('MONTH', signed_at)
+    custom_extensions:
+    - vendor_name: NVIDIA_AUTO_ONTOLOGY
+      data: '{"entity":"sql_attribute","id":"f8a31906-bbe1-42ce-ae3b-7d2d60bde644","ossie_expression":"DATE_TRUNC(''MONTH'',
+        signed_at)","sql":"SELECT date_trunc(''month'', signed_at) AS month, SUM(amount)
+        AS bookings FROM orders WHERE status = ''signed'' GROUP BY month","sql_column_is":["442e2994-9483-4390-a2e1-3569fe07749e","fd8cda5e-bd4d-458c-a6c4-352a02d5e083","f17e35cd-bcda-473d-b6b3-d72e0029e624"],"sql_source":"manual","term_id":"7d90d0b3-15cf-412a-8e0f-693b36cb8371"}'
+    description: 'Bookings (Sales Operations): signed order value by month of signed_at.
+      Not revenue.'
+  - name: billing_entity_id
+    expression:
+      dialects:
+      - dialect: ANSI_SQL
+        expression: billing_entity_id
+    datatype: Integer
+    custom_extensions:
+    - vendor_name: NVIDIA_AUTO_ONTOLOGY
+      data: '{"entity":"key_column"}'
+- name: refund
+  source: northwind.main.refunds
+  description: 'A row in refunds: money given back against an invoice. kind = ''refund''
+    is a cash refund and kind = ''credit'' a credit note; both are refunds. Only status
+    = ''processed'' refunds count, and they reduce revenue in the month of created_at,
+    whatever month the invoice covered. Rejected refunds count for nothing.'
+  fields:
+  - name: created_at
+    expression:
+      dialects:
+      - dialect: ANSI_SQL
+        expression: created_at
+    datatype: Date
+    description: records the refund transaction creation date and time in YYYY-MM-DD
+      HH:MM:SS format.
+  - name: transaction_kind
+    expression:
+      dialects:
+      - dialect: ANSI_SQL
+        expression: kind
+    datatype: String
+    description: classifies the refund adjustment type, such as refund or credit.
+  - name: record_id
+    expression:
+      dialects:
+      - dialect: ANSI_SQL
+        expression: id
+    datatype: Integer
+    description: uniquely identifies each refund transaction record.
+  - name: transaction_status
+    expression:
+      dialects:
+      - dialect: ANSI_SQL
+        expression: status
+    datatype: String
+    description: indicates the current processing state of the refund, such as processed
+      or rejected.
+  - name: refund_amount
+    expression:
+      dialects:
+      - dialect: ANSI_SQL
+        expression: amount
+    datatype: Decimal
+    description: captures the refund monetary value with two decimal places.
+  - name: invoice_id
+    expression:
+      dialects:
+      - dialect: ANSI_SQL
+        expression: invoice_id
+    datatype: Integer
+    custom_extensions:
+    - vendor_name: NVIDIA_AUTO_ONTOLOGY
+      data: '{"entity":"key_column"}'
+- name: user
+  source: northwind.main.users
+  description: 'A row in users: a person with a login, belonging to one account.'
+  unique_keys:
+  - - user_id
+  fields:
+  - name: created_at
+    expression:
+      dialects:
+      - dialect: ANSI_SQL
+        expression: created_at
+    datatype: Date
+    description: created_at records the user account creation date in YYYY-MM-DD HH:MM:SS
+      format.
+  - name: user_id
+    expression:
+      dialects:
+      - dialect: ANSI_SQL
+        expression: id
+    datatype: Integer
+    description: Uniquely identifies a user; logins.user_id and licence_seats.user_id
+      point here.
+  - name: user_email
+    expression:
+      dialects:
+      - dialect: ANSI_SQL
+        expression: email
+    datatype: String
+    description: email stores each user's email address as a string value.
+  - name: account_id
+    expression:
+      dialects:
+      - dialect: ANSI_SQL
+        expression: account_id
+    datatype: Integer
+    description: The account (accounts.id) the user belongs to.
+custom_extensions:
+- vendor_name: NVIDIA_AUTO_ONTOLOGY
+  data: '{"model_name":"northwind","native_document":{"data_layer":{"databases":[{"dialect":"duckdb","id":"f9b445c3-dbb2-4e70-97cc-27e5b5b95f71","schemas":[{"database_name":"northwind","id":"94e4cbb4-a8bf-44f5-88d3-f367ae7a9d73","name":"main","tables":[{"columns":[{"description":"","id":"85f00ba5-5756-40c7-8150-b61081164344","is_nullable":false,"is_unique":true,"name":"id","sample_values":[1,2,3,4,5],"type":"INTEGER"},{"description":"","id":"21698e7d-0fb3-49a8-a1e4-b1dc25ac6910","is_nullable":false,"is_unique":true,"name":"name","sample_values":["Juniperridge
+    Foods","Willowbrook Retail","Juniperlight Systems","Bluepoint Retail","Bluelight
+    Energy"],"type":"VARCHAR"},{"description":"","id":"54dfc85f-0c38-4935-b15a-6c08d0c1a969","is_nullable":false,"is_unique":false,"name":"segment","sample_values":["smb","mid-market","enterprise"],"type":"VARCHAR"},{"description":"","id":"1a03fa9f-e0c4-4e97-a115-0db911a03c2e","is_nullable":false,"is_unique":false,"name":"region","sample_values":["NA","EMEA","APAC"],"type":"VARCHAR"},{"description":"","id":"b1a4885a-5c18-410d-b1f3-f979b4850493","is_nullable":false,"is_unique":false,"name":"created_at","sample_values":[],"type":"DATE"}],"description":"","id":"0098d299-1c39-4dec-8055-f7a1393feaa9","name":"accounts","pk":[],"type":"base
+    table"},{"columns":[{"description":"id functions as a unique numeric identifier
+    for each record in the table.","id":"0c436369-fa8a-457a-8aa9-1e221640af06","is_nullable":false,"is_unique":true,"name":"id","sample_values":[1,2,3,4,5],"type":"INTEGER"},{"description":"The
+    `account_id` column stores a unique integer identifier for customer or account
+    records, as indicated by its INTEGER data type and sample values like 18, 33,
+    39, 56, and 83.","id":"94889f6d-b44f-438f-86df-1e4b1fe4099e","is_nullable":false,"is_unique":false,"name":"account_id","sample_values":[18,33,39,56,83],"type":"INTEGER"},{"description":"legal_name
+    stores the official legal name of each entity in the table.","id":"f19779c1-069b-4400-b45e-8aac8f9d6731","is_nullable":false,"is_unique":true,"name":"legal_name","sample_values":["Juniperridge
+    Foods K.K.","Juniperridge Foods Pte. Ltd.","Willowbrook Retail SAS","Juniperlight
+    Systems Ltd."],"type":"VARCHAR"},{"description":"country holds the two-letter
+    country code associated with each record.","id":"a37c83fc-06d8-4feb-b471-dad278f0998b","is_nullable":false,"is_unique":false,"name":"country","sample_values":["CA","US","NL","SG","DE"],"type":"VARCHAR"},{"description":"status
+    reflects the current operational state of each record, indicating active or closed.","id":"17ef38f5-b37f-4fc3-b6be-a304e11ca080","is_nullable":false,"is_unique":false,"name":"status","sample_values":["active","closed"],"type":"VARCHAR"},{"description":"created_at
+    captures the date when each record was created.","id":"e091a64f-2592-4460-b81c-372b133bbbd5","is_nullable":false,"is_unique":false,"name":"created_at","sample_values":[],"type":"DATE"}],"description":"","id":"8f548871-94f4-4b62-a041-d185354fbc8a","name":"billing_entities","pk":[],"type":"base
+    table"},{"columns":[{"description":"","id":"07445061-4ca0-4342-a6fb-b345eab7c6bc","is_nullable":false,"is_unique":true,"name":"id","sample_values":[1,2,3,4,5],"type":"INTEGER"},{"description":"INTEGER
+    customer identifier represented by values such as 87, 96, 47, 16, and 63.","id":"71eb67dc-d4ac-4bba-ab17-c675eb40bcec","is_nullable":false,"is_unique":false,"name":"customer_id","sample_values":[87,96,47,16,63],"type":"INTEGER"},{"description":"INTEGER
+    order identifier represented by values such as 144, 5, 101, 124, and 55.","id":"d21c247a-19ab-4957-9c7a-d233b9c404bf","is_nullable":false,"is_unique":false,"name":"order_id","sample_values":[144,5,101,124,55],"type":"INTEGER"},{"description":"","id":"ed8ab053-d1cf-4acd-8be8-8a2b7bc4737c","is_nullable":false,"is_unique":false,"name":"period_start","sample_values":[],"type":"DATE"},{"description":"","id":"b6cecb95-c96c-4aa8-a907-a24bb2e53237","is_nullable":false,"is_unique":false,"name":"issued_at","sample_values":[],"type":"DATE"},{"description":"","id":"19e8885d-f9ff-4b95-9dc4-24363cc302db","is_nullable":false,"is_unique":false,"name":"due_at","sample_values":[],"type":"DATE"},{"description":"","id":"341f1d0d-f750-43af-955a-1ffdbbb8c046","is_nullable":false,"is_unique":false,"name":"amount","sample_values":[2759.0,4012.0,1425.0,1768.0,1246.0],"type":"DECIMAL(12,2)"},{"description":"","id":"1f796b3f-87a1-4854-9db5-1da70ac499ad","is_nullable":false,"is_unique":false,"name":"status","sample_values":["paid","open","void"],"type":"VARCHAR"}],"description":"","id":"26c180af-5103-45e6-acfc-cca79d6e8cfe","name":"invoices","pk":[],"type":"base
+    table"},{"columns":[{"description":"The `id` column serves as a unique numeric
+    identifier for each record, consistent with its integer data type and sequential
+    sample values (1, 2, 3, 4, 5).","id":"a1aa0689-275c-4a19-948a-f7ae610e0c3c","is_nullable":false,"is_unique":true,"name":"id","sample_values":[1,2,3,4,5],"type":"INTEGER"},{"description":"customer_id
+    is a unique integer identifier for each customer, evidenced by its INTEGER data
+    type and sample values 5, 56, 19, 16, and 55.","id":"96796a70-dffd-40b9-abf5-40d0b24e66c5","is_nullable":false,"is_unique":false,"name":"customer_id","sample_values":[5,56,19,16,55],"type":"INTEGER"},{"description":"","id":"4325c933-04e5-4d08-ae45-78011b81a4ce","is_nullable":true,"is_unique":true,"name":"user_id","sample_values":[1,2,4,5,6],"type":"INTEGER"},{"description":"The
+    `status` column records the current operational state of each entry, as captured
+    by its variable character field with values including assigned, unassigned, and
+    revoked.","id":"79ad82a4-914d-4490-984f-062b2411d695","is_nullable":false,"is_unique":false,"name":"status","sample_values":["assigned","unassigned","revoked"],"type":"VARCHAR"},{"description":"The
+    `assigned_at` column documents the date on which an assignment was made, as indicated
+    by its date data type.","id":"af185b4f-4c51-4ad3-9201-27163f6404cc","is_nullable":true,"is_unique":false,"name":"assigned_at","sample_values":[],"type":"DATE"},{"description":"The
+    `revoked_at` column logs the date when a prior assignment or status change was
+    revoked, reflected by its date data type.","id":"ff032616-295b-45de-b3fc-a5f7bc79e284","is_nullable":true,"is_unique":false,"name":"revoked_at","sample_values":[],"type":"DATE"}],"description":"","id":"e999db1d-2e6a-4eee-8bd3-6b592ad13432","name":"licence_seats","pk":[],"type":"base
+    table"},{"columns":[{"description":"The `id` column represents a unique record
+    identifier, using integer values 1 through 5 to distinguish individual rows in
+    the table.","id":"c708b96a-860b-4092-8ac8-ab0d543d0488","is_nullable":false,"is_unique":true,"name":"id","sample_values":[1,2,3,4,5],"type":"INTEGER"},{"description":"The
+    `user_id` column represents a unique integer identifier for each user in the system,
+    as evidenced by sample values such as 32, 25, 18, 7, and 16.","id":"fcbc4f85-a443-4502-ac4d-c61fcc4cd86b","is_nullable":false,"is_unique":false,"name":"user_id","sample_values":[32,25,18,7,16],"type":"INTEGER"},{"description":"The
+    `logged_in_at` column represents the exact timestamp when a user logged into the
+    system, stored in TIMESTAMP format.","id":"2b4b9ee5-02b0-4a7e-b737-7565c637c649","is_nullable":false,"is_unique":true,"name":"logged_in_at","sample_values":[],"type":"TIMESTAMP"},{"description":"The
+    `client` column represents the device platform used to access the service, with
+    values web, desktop, and mobile indicating the source client type.","id":"ef943044-c48c-4640-a896-95b5ea145bec","is_nullable":false,"is_unique":false,"name":"client","sample_values":["web","desktop","mobile"],"type":"VARCHAR"}],"description":"","id":"602c3585-0929-4c61-bc66-044d0271d3f5","name":"logins","pk":[],"type":"base
+    table"},{"columns":[{"description":"\"id\" serves as a unique numeric identifier
+    for each contract record.","id":"36178c06-1849-4d93-b3b4-3d315e665743","is_nullable":false,"is_unique":true,"name":"id","sample_values":[1,2,3,4,5],"type":"INTEGER"},{"description":"customer_id
+    is an integer unique identifier for a customer, with sample values 3, 7, 10, 12,
+    and 17 denoting distinct customer records.","id":"31753259-31b4-430e-93d6-4036496af9ea","is_nullable":false,"is_unique":false,"name":"customer_id","sample_values":[3,7,10,12,17],"type":"INTEGER"},{"description":"","id":"a0ccd32b-bd5d-4d19-86c2-f2bc72f9c5bb","is_nullable":false,"is_unique":false,"name":"billing_entity_id","sample_values":[5,12,16,19,31],"type":"INTEGER"},{"description":"\"created_at\"
+    captures the date when a contract record was initially created.","id":"f796ddef-2ead-4c5a-b337-d24762ae10c7","is_nullable":false,"is_unique":false,"name":"created_at","sample_values":[],"type":"DATE"},{"description":"\"signed_at\"
+    records the date when a contract was formally signed.","id":"f17e35cd-bcda-473d-b6b3-d72e0029e624","is_nullable":true,"is_unique":false,"name":"signed_at","sample_values":[],"type":"DATE"},{"description":"\"term_months\"
+    defines the duration of the contract term in months.","id":"60dd1ab7-176d-4c1e-9bd4-828521f7be4b","is_nullable":false,"is_unique":false,"name":"term_months","sample_values":[12,24],"type":"INTEGER"},{"description":"\"amount\"
+    stores the monetary value of the contract in decimal currency format.","id":"fd8cda5e-bd4d-458c-a6c4-352a02d5e083","is_nullable":false,"is_unique":true,"name":"amount","sample_values":[15360.0,42480.0,18828.0,11760.0,8856.0],"type":"DECIMAL(12,2)"},{"description":"\"status\"
+    reflects the current lifecycle state of the contract, such as signed, pending,
+    or cancelled.","id":"442e2994-9483-4390-a2e1-3569fe07749e","is_nullable":false,"is_unique":false,"name":"status","sample_values":["signed","pending","cancelled"],"type":"VARCHAR"}],"description":"","id":"74876527-0aa7-4e9c-9c06-aecaa03e02dc","name":"orders","pk":[],"type":"base
+    table"},{"columns":[{"description":"The `id` column represents a unique record
+    identifier for each transaction, as evidenced by integer values 1 through 5.","id":"640e56b9-7f12-4212-b759-d973f8664f9e","is_nullable":false,"is_unique":true,"name":"id","sample_values":[1,2,3,4,5],"type":"INTEGER"},{"description":"","id":"9b42e3b9-0883-49e4-b8f0-35d666c8990a","is_nullable":false,"is_unique":true,"name":"invoice_id","sample_values":[19,76,104,113,118],"type":"INTEGER"},{"description":"The
+    `created_at` column represents the date each transaction record was created, as
+    evidenced by its DATE data type.","id":"eb079312-1730-4499-8937-3d5e8f24cb76","is_nullable":false,"is_unique":false,"name":"created_at","sample_values":[],"type":"DATE"},{"description":"The
+    `amount` column represents the monetary value of each transaction in decimal currency
+    format, as evidenced by values such as 1360.0, 1423.0, 496.75, 854.0, and 1379.5.","id":"b4938c75-7348-4b81-b80c-8df367341f40","is_nullable":false,"is_unique":false,"name":"amount","sample_values":[1360.0,1423.0,496.75,854.0,1379.5],"type":"DECIMAL(12,2)"},{"description":"The
+    `kind` column represents the transaction adjustment category, as evidenced by
+    values such as \"refund\" and \"credit\".","id":"4362cb7e-8b35-41f5-bf94-ec40b7168637","is_nullable":false,"is_unique":false,"name":"kind","sample_values":["refund","credit"],"type":"VARCHAR"},{"description":"The
+    `status` column represents the current processing state of each transaction, as
+    evidenced by values such as \"processed\" and \"rejected\".","id":"9dd54b36-bec6-42df-80a3-277dae5c45f8","is_nullable":false,"is_unique":false,"name":"status","sample_values":["processed","rejected"],"type":"VARCHAR"}],"description":"","id":"beab1e29-2993-4ddd-a9d6-4f33847e0093","name":"refunds","pk":[],"type":"base
+    table"},{"columns":[{"description":"The id column is an integer that uniquely
+    identifies each record, with sample values ranging from 1 to 5.","id":"67a74992-c685-4fbf-ba0e-2df879456f5d","is_nullable":false,"is_unique":true,"name":"id","sample_values":[1,2,3,4,5],"type":"INTEGER"},{"description":"account_id
+    is a numeric identifier for an account record, stored as an integer with sample
+    values 19, 5, 56, 55, and 16.","id":"02e3865b-19ef-4ae5-abc3-61f16b35c742","is_nullable":false,"is_unique":false,"name":"account_id","sample_values":[19,5,56,55,16],"type":"INTEGER"},{"description":"The
+    email column stores the email address for each user as a string, with sample values
+    such as user1@juniperridge.example.","id":"52160a0d-669d-4edd-b482-80dd80ff2f87","is_nullable":false,"is_unique":true,"name":"email","sample_values":["user1@juniperridge.example","user2@juniperridge.example","user3@juniperridge.example","user4@juniperridge.example","user5@juniperridge.example"],"type":"VARCHAR"},{"description":"The
+    created_at column records the date when each entry was created, stored in DATE
+    format.","id":"f0aba29d-4f7c-4b60-952e-e532ef4ee4a1","is_nullable":false,"is_unique":false,"name":"created_at","sample_values":[],"type":"DATE"}],"description":"","id":"e322cdb2-925e-418b-b28b-1d2735b715c5","name":"users","pk":[],"type":"base
+    table"}]}]}],"foreign_keys":[],"joins":[]},"semantic_layer":{"custom_analyses":[],"semantic_fks":[{"column_attribute_id":"f1553e34-b768-465a-81f3-008ad61debdd","column_id":"9b42e3b9-0883-49e4-b8f0-35d666c8990a","use_in_join_paths":true},{"column_attribute_id":"b7e42eb9-ca9a-43ce-84cb-c3c7b2b84a0c","column_id":"a0ccd32b-bd5d-4d19-86c2-f2bc72f9c5bb","use_in_join_paths":true},{"column_attribute_id":"6f9d1c81-ab65-45ba-84d1-9bbd19326720","column_id":"4325c933-04e5-4d08-ae45-78011b81a4ce","use_in_join_paths":true}],"sql_attributes":{"bridge_table":[],"manual":[{"description":"Certified
+    active users as of a date D: distinct users with a login in the 30 days ending
+    on and including D. Shown for D = current_date; replace it with D. For a month
+    or quarter, D is its last day.","id":"5ef63b04-cf12-4f04-a6f6-74710dcacab5","name":"Active
+    users","sql":"SELECT COUNT(DISTINCT user_id) AS active_users FROM logins WHERE
+    logged_in_at >= current_date - INTERVAL 29 DAY AND logged_in_at < current_date
+    + INTERVAL 1 DAY","sql_column_is":["fcbc4f85-a443-4502-ac4d-c61fcc4cd86b","2b4b9ee5-02b0-4a7e-b737-7565c637c649"],"term_id":"f26cc92b-da6e-4020-9163-509cb93872e7"},{"description":"Bookings
+    (Sales Operations): signed order value by month of signed_at. Not revenue.","id":"f8a31906-bbe1-42ce-ae3b-7d2d60bde644","name":"Bookings
+    by month","sql":"SELECT date_trunc(''month'', signed_at) AS month, SUM(amount)
+    AS bookings FROM orders WHERE status = ''signed'' GROUP BY month","sql_column_is":["442e2994-9483-4390-a2e1-3569fe07749e","fd8cda5e-bd4d-458c-a6c4-352a02d5e083","f17e35cd-bcda-473d-b6b3-d72e0029e624"],"term_id":"7d90d0b3-15cf-412a-8e0f-693b36cb8371"},{"description":"Each
+    customer''s earliest non-void invoice month. New customers in a period are the
+    billing entities whose first_period falls in it.","id":"7421753c-40b6-4c13-a019-d24af2b2c022","name":"Customer
+    first invoice month","sql":"SELECT customer_id AS billing_entity_id, MIN(period_start)
+    AS first_period FROM invoices WHERE status IN (''paid'', ''open'') GROUP BY customer_id","sql_column_is":["71eb67dc-d4ac-4bba-ab17-c675eb40bcec","1f796b3f-87a1-4854-9db5-1da70ac499ad","ed8ab053-d1cf-4acd-8be8-8a2b7bc4737c"],"term_id":"97a3861e-dbb6-4235-8d4b-73651c16276c"},{"description":"Certified
+    customer count with no period: distinct billing entities with a non-void invoice
+    ever. For a period, also require period_start in the period. Non-void means status
+    IN (''paid'', ''open'').","id":"75c8fcb7-fd7f-4ee9-80dc-756311f2e89f","name":"Customers","sql":"SELECT
+    COUNT(DISTINCT customer_id) AS customers FROM invoices WHERE status IN (''paid'',
+    ''open'')","sql_column_is":["1f796b3f-87a1-4854-9db5-1da70ac499ad","71eb67dc-d4ac-4bba-ab17-c675eb40bcec"],"term_id":"97a3861e-dbb6-4235-8d4b-73651c16276c"},{"description":"Certified
+    revenue per calendar month: non-void invoice amounts by period_start month, minus
+    processed refunds (refunds and credits) by created_at month. For another period,
+    apply the same two date filters to that period.","id":"507f4636-deea-4def-bef1-73546c8596aa","name":"Revenue
+    by month","sql":"SELECT month, SUM(amount) AS revenue FROM (SELECT date_trunc(''month'',
+    period_start) AS month, amount FROM invoices WHERE status IN (''paid'', ''open'')
+    UNION ALL SELECT date_trunc(''month'', created_at) AS month, -amount AS amount
+    FROM refunds WHERE status = ''processed'') AS movements GROUP BY month","sql_column_is":["b4938c75-7348-4b81-b80c-8df367341f40","ed8ab053-d1cf-4acd-8be8-8a2b7bc4737c","341f1d0d-f750-43af-955a-1ffdbbb8c046","1f796b3f-87a1-4854-9db5-1da70ac499ad","9dd54b36-bec6-42df-80a3-277dae5c45f8","eb079312-1730-4499-8937-3d5e8f24cb76"],"term_id":"203b0226-4d2c-4381-b856-0560c40d5437"},{"description":"Seat
+    holders (Sales Operations): users with a seat currently assigned. Not active users.","id":"f7838471-000a-4057-b34b-f3d809578f0c","name":"Seat
+    holders","sql":"SELECT COUNT(DISTINCT user_id) AS seat_holders FROM licence_seats
+    WHERE status = ''assigned'' AND user_id IS NOT NULL","sql_column_is":["79ad82a4-914d-4490-984f-062b2411d695","4325c933-04e5-4d08-ae45-78011b81a4ce"],"term_id":"426dbbcc-5712-4959-a094-9cf660f1ef77"}],"sql":[],"table":[]},"terms":[{"columns_attributes":[{"column_id":"85f00ba5-5756-40c7-8150-b61081164344","description":"The
+    account ID uniquely identifies each business account record as a numeric primary
+    key.","id":"0ff7297e-2478-49c7-96ab-2c15b2310640","name":"Account ID"},{"column_id":"21698e7d-0fb3-49a8-a1e4-b1dc25ac6910","description":"The
+    account name represents the official business or trade name identifying the account
+    entity.","id":"9d706b70-0777-40a6-b9fa-9d2e5d0392a6","name":"Account Name"},{"column_id":"b1a4885a-5c18-410d-b1f3-f979b4850493","description":"The
+    account creation timestamp records the date and time the account was established
+    in YYYY-MM-DD HH:MM:SS format.","id":"c67208e3-443e-482d-a469-27e41bf7f8fc","name":"Account
+    Created At"},{"column_id":"54dfc85f-0c38-4935-b15a-6c08d0c1a969","description":"The
+    account segment classifies the account into a market tier such as smb, mid-market,
+    or enterprise.","id":"e7e5df9e-eda7-42a6-9b09-f4e3c67e7f81","name":"Account Segment"},{"column_id":"1a03fa9f-e0c4-4e97-a115-0db911a03c2e","description":"The
+    account region specifies the geographic operating area using codes such as NA,
+    EMEA, or APAC.","id":"ef31aa71-1907-421e-bde8-bade303b916c","name":"Account Region"}],"description":"A
+    row in accounts: the commercial relationship Sales Operations manages. One account
+    can own several billing entities. This is what Sales calls a ''customer'', but
+    it is not a customer: the certified Customer is a billing entity. Owner: Sales
+    Operations.","id":"92eed566-e0a8-4ded-b771-85267041a042","name":"Account","represents":["0098d299-1c39-4dec-8055-f7a1393feaa9"]},{"columns_attributes":[{"column_id":"f19779c1-069b-4400-b45e-8aac8f9d6731","description":"Stores
+    the official legal name of the billing entity.","id":"732b1013-261a-4b9c-a9dc-80ce468e9db7","name":"Legal
+    Name"},{"column_id":"94889f6d-b44f-438f-86df-1e4b1fe4099e","description":"The
+    account (accounts.id) that owns this entity.","id":"8042d32b-e35a-4d6c-a58f-fbef12166360","name":"accountId"},{"column_id":"17ef38f5-b37f-4fc3-b6be-a304e11ca080","description":"Administrative
+    state of the legal entity (active or closed). Does not decide whether it is a
+    customer.","id":"afe4b8b3-0199-481d-be52-01deca9114e2","name":"Status"},{"column_id":"0c436369-fa8a-457a-8aa9-1e221640af06","description":"Uniquely
+    identifies a billing entity; invoices.customer_id and orders.billing_entity_id
+    point here.","id":"b7e42eb9-ca9a-43ce-84cb-c3c7b2b84a0c","name":"Id"},{"column_id":"a37c83fc-06d8-4feb-b471-dad278f0998b","description":"Stores
+    the two-letter country code for the billing entity''s location.","id":"cff404ca-2cf4-4163-a8fa-04059c017182","name":"Country"},{"column_id":"e091a64f-2592-4460-b81c-372b133bbbd5","description":"Captures
+    the date and time when the billing entity record was created, formatted as YYYY-MM-DD
+    HH:MM:SS.","id":"ea523a20-6053-4e8f-a596-29bd799c3ed3","name":"Created Date"}],"description":"A
+    billing entity, one per invoice account. Certified meaning of ''Customer'' (owner:
+    Finance, Revenue Accounting): a customer is a billing entity, not an account;
+    one account can own several billing entities and each is a separate customer.
+    Customers in a period: distinct billing entities with at least one non-void invoice
+    whose period_start falls in the period; with no period, at least one non-void
+    invoice ever. New customers in a period: billing entities whose earliest non-void
+    invoice has period_start in that period. billing_entities.status is administrative
+    and does not decide whether something is a customer. A billing entity never invoiced
+    is not a customer.","id":"97a3861e-dbb6-4235-8d4b-73651c16276c","name":"Billing
+    Entity","represents":["8f548871-94f4-4b62-a041-d185354fbc8a"]},{"columns_attributes":[{"column_id":"d21c247a-19ab-4957-9c7a-d233b9c404bf","description":"order_id:
+    INTEGER order identifier that identifies the order associated with the invoice.","id":"125cff81-061c-4f7d-926c-f04f8f834a1f","name":"orderId"},{"column_id":"1f796b3f-87a1-4854-9db5-1da70ac499ad","description":"Invoice
+    state: paid, open or void. Non-void invoices (paid or open) count for revenue
+    and customers; void invoices count for nothing.","id":"5a458ac6-5d8f-4de1-a788-50aca95a0fe1","name":"Status"},{"column_id":"ed8ab053-d1cf-4acd-8be8-8a2b7bc4737c","description":"First
+    day of the service month the invoice covers. Revenue and customers are attributed
+    to this month, not to issued_at.","id":"635c6197-39c0-4c39-9dab-ab1b11cce74e","name":"Period
+    Start"},{"column_id":"19e8885d-f9ff-4b95-9dc4-24363cc302db","description":"due_at:
+    DATE payment due date and time in YYYY-MM-DD HH:MM:SS format.","id":"b9b84f7d-7dc7-47da-8ae6-3156d4bb4f47","name":"Due
+    Date"},{"column_id":"71eb67dc-d4ac-4bba-ab17-c675eb40bcec","description":"The
+    billing entity (billing_entities.id) billed. In invoices, customer_id is a billing
+    entity id, which is the certified customer.","id":"d51c0f54-ca98-4095-b0d9-09c673d16ea3","name":"customerId"},{"column_id":"341f1d0d-f750-43af-955a-1ffdbbb8c046","description":"amount:
+    DECIMAL(12,2) monetary total of the invoice.","id":"dd58eccf-f4d9-4dd1-9901-c68b85193d18","name":"Amount"},{"column_id":"b6cecb95-c96c-4aa8-a907-a24bb2e53237","description":"When
+    the invoice was issued. Not used to attribute revenue (use period_start).","id":"e8e79bf7-b5cb-46a4-948d-e87cb3cfd9bf","name":"Issue
+    Date"},{"column_id":"07445061-4ca0-4342-a6fb-b345eab7c6bc","description":"Uniquely
+    identifies an invoice; refunds.invoice_id points here.","id":"f1553e34-b768-465a-81f3-008ad61debdd","name":"Invoice
+    ID"}],"description":"A row in invoices: one bill to a billing entity for one service
+    month. Certified meaning of ''Revenue'' (owner: Finance, Revenue Accounting):
+    recognised revenue, net of refunds and credits. Revenue for a period = sum of
+    invoices.amount for non-void invoices (status IN (''paid'', ''open'')) whose period_start
+    falls in the period, minus sum of refunds.amount for refunds with status = ''processed''
+    whose created_at falls in the period (both kind = ''refund'' and kind = ''credit'').
+    Revenue is attributed to the service month (period_start), not the issue date.
+    Revenue for a billing entity or account restricts both parts to that entity''s
+    invoices and the refunds on them. Not revenue: orders.amount (Bookings), gross
+    invoiced amount, or cash collected.","id":"203b0226-4d2c-4381-b856-0560c40d5437","name":"Invoice","represents":["26c180af-5103-45e6-acfc-cca79d6e8cfe"]},{"columns_attributes":[{"column_id":"79ad82a4-914d-4490-984f-062b2411d695","description":"status
+    indicates the assignment status of a licence seat (assigned, unassigned, or revoked).","id":"1225f2ac-d3a5-4be8-84ec-5d9664339e27","name":"Seat
+    Status"},{"column_id":"96796a70-dffd-40b9-abf5-40d0b24e66c5","description":"The
+    account (accounts.id) that owns the seat. In licence_seats, customer_id is an
+    account id, not a billing entity.","id":"3df9e684-8839-4deb-8533-23149cca40ce","name":"customerId"},{"column_id":"a1aa0689-275c-4a19-948a-f7ae610e0c3c","description":"id
+    identifies a unique licence seat.","id":"e1aedd42-e835-4c3e-aca5-3cbc2ecb9df1","name":"Seat
+    ID"},{"column_id":"ff032616-295b-45de-b3fc-a5f7bc79e284","description":"revoked_at
+    records the date and time a licence seat assignment or status was revoked, formatted
+    as YYYY-MM-DD HH:MM:SS.","id":"eba3455c-0345-4b5b-bfce-031eaf6c0694","name":"Revocation
+    Date"},{"column_id":"af185b4f-4c51-4ad3-9201-27163f6404cc","description":"assigned_at
+    records the date and time a licence seat assignment was made, formatted as YYYY-MM-DD
+    HH:MM:SS.","id":"fb409679-5a85-4820-857f-de56afd7f153","name":"Assignment Date"}],"description":"A
+    licence seat owned by an account (licence_seats.customer_id is an account id),
+    optionally assigned to a user. Seat holder (owner: Sales Operations): a user with
+    a seat currently assigned, status = ''assigned'' with a non-null user_id. This
+    is what Sales calls an ''active user'', but it is not an active user.","id":"426dbbcc-5712-4959-a094-9cf660f1ef77","name":"Licence
+    Seat","represents":["e999db1d-2e6a-4eee-8bd3-6b592ad13432"]},{"columns_attributes":[{"column_id":"2b4b9ee5-02b0-4a7e-b737-7565c637c649","description":"Records
+    the exact date and time of each login event in YYYY-MM-DD HH:MM:SS format.","id":"0ee72493-2ae0-4d87-8b30-e11f04e8c565","name":"Login
+    Timestamp"},{"column_id":"ef943044-c48c-4640-a896-95b5ea145bec","description":"Records
+    the device platform (web, desktop, or mobile) used for each login event.","id":"8cf0872c-027a-4aa4-9b31-4aafde629b3c","name":"Client
+    Type"},{"column_id":"c708b96a-860b-4092-8ac8-ab0d543d0488","description":"Uniquely
+    identifies one login event.","id":"92919d0e-7bd4-429c-8bd5-f9ba6370a744","name":"Record
+    ID"},{"column_id":"fcbc4f85-a443-4502-ac4d-c61fcc4cd86b","description":"The user
+    (users.id) who logged in.","id":"abb50a35-46eb-443f-8b6a-3df578834e5d","name":"userId"}],"description":"A
+    row in logins: one user signing in. Certified meaning of ''Active user'' (owner:
+    Product Analytics, agreed with Finance): a user who logged in during the last
+    30 days. Active users as of a date D: distinct logins.user_id with logged_in_at
+    >= D - 29 days and logged_in_at < D + 1 day, the 30 calendar days ending on and
+    including D. Active users for a month or quarter: active users as of its last
+    day. A user who merely has a seat assigned is not an active user.","id":"f26cc92b-da6e-4020-9163-509cb93872e7","name":"Login","represents":["602c3585-0929-4c61-bc66-044d0271d3f5"]},{"columns_attributes":[{"column_id":"f17e35cd-bcda-473d-b6b3-d72e0029e624","description":"When
+    the order was signed; null for pending and cancelled orders. Bookings are attributed
+    to this month.","id":"1c347f4f-6e76-45e2-9056-cbe9e4842c3a","name":"Signed Date"},{"column_id":"60dd1ab7-176d-4c1e-9bd4-828521f7be4b","description":"term_months
+    defines the contract duration in months.","id":"1d7dac08-3cc5-4ec6-96cf-2c0ca6e1f330","name":"Term
+    Months"},{"column_id":"442e2994-9483-4390-a2e1-3569fe07749e","description":"Order
+    state: signed, pending or cancelled. Only signed orders are bookings.","id":"2994383d-4f52-4a4b-9b0e-600183dd1460","name":"Status"},{"column_id":"31753259-31b4-430e-93d6-4036496af9ea","description":"The
+    account (accounts.id) that signed the order. In orders, customer_id is an account
+    id, not a billing entity.","id":"3f9478ba-8f7f-4f9d-85ad-0a819b1ceb8d","name":"customerId"},{"column_id":"f796ddef-2ead-4c5a-b337-d24762ae10c7","description":"created_at
+    records the contract creation date in YYYY-MM-DD HH:MM:SS format.","id":"413b40ae-e656-491b-80e7-f923928270a5","name":"Created
+    Date"},{"column_id":"fd8cda5e-bd4d-458c-a6c4-352a02d5e083","description":"Booked
+    contract value of the order (Bookings), not revenue.","id":"55b3dbf3-1c3b-4617-af27-bcc1de3c3ead","name":"Amount"},{"column_id":"36178c06-1849-4d93-b3b4-3d315e665743","description":"id
+    uniquely identifies each contract record as a numeric key.","id":"dc632f8c-276b-4a6b-be45-19952a8ca6be","name":"Contract
+    ID"}],"description":"A row in orders: a contract Sales booked. Bookings (owner:
+    Sales Operations) is orders.amount for orders with status = ''signed'', attributed
+    to the month of signed_at; cancelled and pending orders were never signed. Bookings
+    is what Sales calls ''revenue'', but it is not revenue.","id":"7d90d0b3-15cf-412a-8e0f-693b36cb8371","name":"Order","represents":["74876527-0aa7-4e9c-9c06-aecaa03e02dc"]},{"columns_attributes":[{"column_id":"eb079312-1730-4499-8937-3d5e8f24cb76","description":"records
+    the refund transaction creation date and time in YYYY-MM-DD HH:MM:SS format.","id":"53d33016-e329-433b-92c8-a24dbeab3e2c","name":"Created
+    At"},{"column_id":"4362cb7e-8b35-41f5-bf94-ec40b7168637","description":"classifies
+    the refund adjustment type, such as refund or credit.","id":"642f3de4-c0a8-48a9-8351-785a8731de92","name":"Transaction
+    Kind"},{"column_id":"640e56b9-7f12-4212-b759-d973f8664f9e","description":"uniquely
+    identifies each refund transaction record.","id":"66c9de26-16d9-41fb-8abe-194c5c018c2b","name":"Record
+    ID"},{"column_id":"9dd54b36-bec6-42df-80a3-277dae5c45f8","description":"indicates
+    the current processing state of the refund, such as processed or rejected.","id":"91caa824-0057-460d-9718-96b810682e3d","name":"Transaction
+    Status"},{"column_id":"b4938c75-7348-4b81-b80c-8df367341f40","description":"captures
+    the refund monetary value with two decimal places.","id":"d25e725c-0e0b-4363-b803-0d512f3146b7","name":"Refund
+    Amount"}],"description":"A row in refunds: money given back against an invoice.
+    kind = ''refund'' is a cash refund and kind = ''credit'' a credit note; both are
+    refunds. Only status = ''processed'' refunds count, and they reduce revenue in
+    the month of created_at, whatever month the invoice covered. Rejected refunds
+    count for nothing.","id":"e3a7fe4a-997b-42be-b5fd-84617548d821","name":"Refund","represents":["beab1e29-2993-4ddd-a9d6-4f33847e0093"]},{"columns_attributes":[{"column_id":"f0aba29d-4f7c-4b60-952e-e532ef4ee4a1","description":"created_at
+    records the user account creation date in YYYY-MM-DD HH:MM:SS format.","id":"65f6523e-3464-4345-926f-72d85641cd27","name":"Created
+    At"},{"column_id":"67a74992-c685-4fbf-ba0e-2df879456f5d","description":"Uniquely
+    identifies a user; logins.user_id and licence_seats.user_id point here.","id":"6f9d1c81-ab65-45ba-84d1-9bbd19326720","name":"User
+    ID"},{"column_id":"52160a0d-669d-4edd-b482-80dd80ff2f87","description":"email
+    stores each user''s email address as a string value.","id":"b2ba9d88-4bf2-476f-aca0-1c0cfaf92d8e","name":"User
+    Email"},{"column_id":"02e3865b-19ef-4ae5-abc3-61f16b35c742","description":"The
+    account (accounts.id) the user belongs to.","id":"d1d1227e-6fc1-4fce-b5af-5f457e324f42","name":"accountId"}],"description":"A
+    row in users: a person with a login, belonging to one account.","id":"8b96d649-1237-42ab-b09e-53e5b0ea62fb","name":"User","represents":["e322cdb2-925e-418b-b28b-1d2735b715c5"]}]},"zones":[]}}'
+relationships:
+- name: refund_invoice_id_to_invoice
+  from: refund
+  to: invoice
+  from_columns:
+  - invoice_id
+  to_columns:
+  - invoice_id
+- name: order_billing_entity_id_to_billing_entity
+  from: order
+  to: billing_entity
+  from_columns:
+  - billing_entity_id
+  to_columns:
+  - id
+- name: licence_seat_user_id_to_user
+  from: licence_seat
+  to: user
+  from_columns:
+  - user_id
+  to_columns:
+  - user_id
