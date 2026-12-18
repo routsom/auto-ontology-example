@@ -82,3 +82,15 @@ def test_empty_agent_result_does_not_match() -> None:
 
 def test_none_does_not_match_a_number() -> None:
     assert not results_match([(None,)], [(13765.5,)])
+
+
+def test_month_answer_matches_month_name() -> None:
+    gold = [(date(2026, 11, 1), Decimal("706277.75"))]
+    for label in ("November", "Nov", "november 2026", "November 2026", "2026-11-01"):
+        assert results_match([(label, 706277.75)], gold), label
+
+
+def test_month_name_does_not_match_another_month_or_year() -> None:
+    gold = [(date(2026, 11, 1), Decimal("706277.75"))]
+    for label in ("October", "November 2025", "Novel"):
+        assert not results_match([(label, 706277.75)], gold), label

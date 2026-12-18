@@ -11,12 +11,16 @@ An agent's answer passes when its result set contains the gold result set:
 - Strings compare ignoring case and surrounding whitespace.
 - Dates and timestamps compare as dates. A gold date on the first of a month
   is a month answer (every such gold query truncates to the month), so it also
-  matches any date or timestamp in that month, or text starting "YYYY-MM".
+  matches any date or timestamp in that month, text starting "YYYY-MM", or
+  an English month name with an optional matching year ("November",
+  "Nov 2026"). Every month question names its year, so a bare name is
+  unambiguous.
 - NULL matches only NULL.
 """
 
 from __future__ import annotations
 
+import re
 from collections.abc import Sequence
 from datetime import date, datetime
 from decimal import Decimal
@@ -29,6 +33,21 @@ ABS_TOLERANCE = 1e-6
 MAX_AGENT_COLUMNS = 8
 
 Row = Sequence[Any]
+
+_MONTHS = ["january", "february", "march", "april", "may", "june", "july", "august",
+           "september", "october", "november", "december"]
+_MONTH_TEXT = re.compile(r"^([a-z]+)\.?(?:\s+(\d{4}))?$")
+
+
+def _text_names_month(text: str, month: date) -> bool:
+    text = text.strip().casefold()
+    if text.startswith(month.strftime("%Y-%m")):
+        return True
+    m = _MONTH_TEXT.match(text)
+    if not m or (m.group(2) and int(m.group(2)) != month.year):
+        return False
+    name = _MONTHS[month.month - 1]
+    return m.group(1) in (name, name[:3])
 
 
 def _is_number(v: Any) -> bool:
@@ -57,8 +76,7 @@ def values_match(agent: Any, gold: Any) -> bool:
         if gold_date.day == 1:  # a month answer
             if agent_date is not None:
                 return (agent_date.year, agent_date.month) == (gold_date.year, gold_date.month)
-            return isinstance(agent, str) and agent.strip().startswith(
-                gold_date.strftime("%Y-%m"))
+            return isinstance(agent, str) and _text_names_month(agent, gold_date)
         return agent_date == gold_date
     if isinstance(gold, str):
         return isinstance(agent, str) and agent.strip().casefold() == gold.strip().casefold()
