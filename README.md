@@ -14,7 +14,7 @@ in `results/`.
 ## Status
 
 | Phase | What | State |
-|---|---|---|
+| --- | --- | --- |
 | 0 | Plan: pinned version, install route, model, risks (`NOTES.md`) | done |
 | 1 | Synthetic data, certified definitions, 40 questions with gold SQL | done |
 | 2 | Eval harness and the schema-only (baseline) arm | harness done; **not yet run** (needs an API key in `.env`) |
@@ -30,7 +30,7 @@ in `results/`.
 and Sales teams use three words differently:
 
 | Term | Finance (certified) | Sales |
-|---|---|---|
+| --- | --- | --- |
 | Revenue | Recognised revenue, net of refunds and credits | Booked contract value at signing |
 | Customer | Billing entity | Account (can own several billing entities) |
 | Active user | Logged in during the last 30 days | Has a licence seat assigned |
@@ -80,7 +80,7 @@ answer does not depend on the run date.
 
 ## Repository layout
 
-```
+```text
 data/generate.py       seeded generator for data/northwind.duckdb
 data/DEFINITIONS.md    certified definitions (ground truth)
 eval/questions.json    40 questions with hand-written gold SQL
