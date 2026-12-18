@@ -17,12 +17,12 @@ in `results/`.
 | --- | --- | --- |
 | 0 | Plan: pinned version, install route, model, risks (`NOTES.md`) | done |
 | 1 | Synthetic data, certified definitions, 40 questions with gold SQL | done |
-| 2 | Eval harness and the schema-only (baseline) arm | harness done; **not yet run** (needs an API key in `.env`) |
-| 3 | Auto Ontology running locally, certified, and the ontology arm | not started |
-| 4 | Report (`results/REPORT.md`) | not started |
+| 2 | Eval harness and the schema-only (baseline) arm | done; run in `results/baseline/` |
+| 3 | Auto Ontology running locally, certified, and the ontology arm | certified (`results/certification_log.md`); arm running |
+| 4 | Report (`results/REPORT.md`) | `eval/report.py` written; waits for the ontology run |
 | 5 | Optional policy gate | not started, ask first |
 
-**There are no results yet.** Nothing in this README is a measured claim.
+**No comparison yet.** The baseline has run; the ontology arm has not finished. Nothing in this README is a measured claim.
 
 ## The scenario
 
@@ -49,7 +49,9 @@ for the gold SQL and for certifying the ontology.
   statements) and three sample rows per table. One call, no tools.
 - **Ontology:** the same model gets only the question and reaches the data
   through Auto Ontology's MCP tools (`check_answerable`, `ask_question`, and
-  the term lookups). Phase 3.
+  the term lookups), at most 12 tool calls. `check_readiness` is not offered,
+  because it wrongly reports "no database connection" for a DuckDB file
+  connected through `CONNECTION_STRINGS` (see `NOTES.md`).
 
 Both arms end with the same JSON answer: either one SQL query or a refusal.
 Neither gets exemplars or the definitions.
@@ -106,7 +108,23 @@ cp .env.example .env # then put your nvapi- key in DEFAULT_MODELS_API_KEY
 make eval-baseline   # baseline arm; REPEATS=3 for three runs
 ```
 
-`make setup`, `make eval-ontology` and `make report` arrive with Phases 3 and 4.
+```bash
+make setup           # fetch Auto Ontology v1.3.0, fill .env, build and start it (localhost only)
+```
+
+Then turn on semantic compilation (Settings > Semantic Compilation in the UI at
+<http://localhost:3000>, or `PUT /api/configurations/semantic-compilation`),
+wait for it to finish, and certify:
+
+```bash
+uv run python scripts/certify.py --apply   # the reviewed edits, see results/certification_log.md
+make eval-ontology   # ontology arm; REPEATS=3 for three runs
+make report          # results/REPORT.md
+make down            # stop the stack (keeps its data)
+```
+
+Compilation is model-driven, so a fresh compile can draft different terms;
+`scripts/certify.py` finds terms by table and stops if the draft does not fit.
 
 ## Pinned versions
 
