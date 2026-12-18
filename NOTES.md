@@ -230,3 +230,18 @@ which disables the predictive branch at startup.
     happen to show only `paid` invoices and `assigned` seats, so the baseline
     sees no other status values; the ontology arm learns values through
     Auto Ontology's profiling. This asymmetry goes in the report.
+- 2026-12-18: Baseline run `results/baseline/20261218T011101Z` (3 repeats x 40,
+  no transport retries). Failures were inspected by hand; none were harness
+  errors. Observations for the report:
+  - Group B: 0 of 30 attempts correct. Only 5 of 30 matched the Sales reading;
+    the other 25 were plausible but wrong (invoices without refund netting,
+    `issued_at` instead of `period_start`, a wrong 30-day window).
+  - A05 and A07 failed on guessed values (`'voided'`, `'Germany'`), which the
+    sample rows did not show. This is the value-hint asymmetry noted above.
+  - C01: one malformed JSON answer (scored invalid), two SQL errors.
+  - D07 counted logins as "website visitors" (invented) in all 3 repeats.
+  - Checker change after this run, before the ontology arm: a month answer now
+    also matches an English month name ("November", "Nov 2026"). Found because
+    B09 answered "November"; B09 still fails on its amount (gross, not net).
+    All 120 baseline answers were re-scored with the new checker: 0 verdicts
+    changed.

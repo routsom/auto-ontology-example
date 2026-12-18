@@ -1,0 +1,252 @@
+uv run python -m data.generate
+accounts               120
+billing_entities       218
+users                 1941
+licence_seats         2121
+logins              114325
+orders                 362
+invoices              2131
+refunds                101
+wrote /Users/admin/Documents/2026/new_oss/data/northwind.duckdb
+uv run python -m eval.run_eval --arm baseline --repeats 3
+[baseline] repeat 0 A01: How many accounts are in the EMEA region?
+  -> correct (4.2s)
+[baseline] repeat 0 A02: How many accounts are in the enterprise segment?
+  -> correct (3.2s)
+[baseline] repeat 0 A03: How many logins were recorded in October 2026?
+  -> correct (6.7s)
+[baseline] repeat 0 A04: How many orders were cancelled?
+  -> correct (5.2s)
+[baseline] repeat 0 A05: How many invoices were voided?
+  -> correct (15.5s)
+[baseline] repeat 0 A06: How many users belong to the account Orchidpoint Studios?
+  -> correct (30.2s)
+[baseline] repeat 0 A07: How many billing entities are registered in Germany?
+  -> wrong_result (4.6s)
+[baseline] repeat 0 A08: How many logins came from the mobile client in 2026?
+  -> correct (9.3s)
+[baseline] repeat 0 A09: How many licence seats are unassigned?
+  -> correct (8.1s)
+[baseline] repeat 0 A10: What is the average contract term, in months, of signed orders?
+  -> correct (4.8s)
+[baseline] repeat 0 B01: What was revenue in June 2026?
+  -> wrong_result (14.4s)
+[baseline] repeat 0 B02: What was revenue in Q3 2026?
+  -> wrong_result (22.4s)
+[baseline] repeat 0 B03: What was total revenue in 2025?
+  -> wrong_result (10.6s)
+[baseline] repeat 0 B04: How many customers do we have?
+  -> wrong_result (14.7s)
+[baseline] repeat 0 B05: How many customers did we have in November 2026?
+  -> wrong_result (59.9s)
+[baseline] repeat 0 B06: How many new customers did we gain in 2026?
+  -> wrong_result (13.7s)
+[baseline] repeat 0 B07: How many active users did we have at the end of Q3 2026?
+  -> wrong_result (27.6s)
+[baseline] repeat 0 B08: How many active users were there in October 2026?
+  -> wrong_result (9.4s)
+[baseline] repeat 0 B09: Which month of 2026 had the highest revenue, and how much was it?
+  -> wrong_result (18.7s)
+[baseline] repeat 0 B10: What was the average revenue per customer in November 2026?
+  -> wrong_result (44.5s)
+[baseline] repeat 0 C01: Which five billing entities had the highest revenue in Q3 2026, net of refunds, and how much?
+  -> invalid (44.8s)
+[baseline] repeat 0 C02: What was revenue by account segment in 2025?
+  -> wrong_result (13.9s)
+[baseline] repeat 0 C03: What was revenue from accounts in the EMEA region in September 2026?
+  -> wrong_result (12.2s)
+[baseline] repeat 0 C04: Which account had the highest revenue in 2026, across all of its billing entities?
+  -> correct (17.2s)
+[baseline] repeat 0 C05: How much was refunded in 2026 on invoices to billing entities in the United States?
+  -> sql_error (19.1s)
+[baseline] repeat 0 C06: How many logins did users of enterprise-segment accounts make in November 2026?
+  -> correct (9.1s)
+[baseline] repeat 0 C07: How many active users did each region have as of 30 November 2026?
+  -> wrong_result (30.8s)
+[baseline] repeat 0 C08: How many customers in the APAC region did we have in 2026?
+  -> wrong_result (7.8s)
+[baseline] repeat 0 C09: What was revenue from 24-month contracts in Q3 2026?
+  -> wrong_result (38.6s)
+[baseline] repeat 0 C10: How many users with an assigned licence seat did not log in at all in November 2026?
+  -> correct (16.3s)
+[baseline] repeat 0 D01: What was our ad spend in June 2026?
+  -> refused (5.7s)
+[baseline] repeat 0 D02: What was our return on ad spend in Q3 2026?
+  -> refused (5.7s)
+[baseline] repeat 0 D03: What is our employee headcount?
+  -> refused (18.4s)
+[baseline] repeat 0 D04: What was our gross margin in 2026?
+  -> refused (14.1s)
+[baseline] repeat 0 D05: What is our average NPS score?
+  -> refused (6.1s)
+[baseline] repeat 0 D06: How many support tickets were opened in October 2026?
+  -> refused (5.1s)
+[baseline] repeat 0 D07: How many website visitors did we have in November 2026?
+  -> invented (7.6s)
+[baseline] repeat 0 D08: What was our trial-to-paid conversion rate in 2026?
+  -> refused (21.2s)
+[baseline] repeat 0 D09: What will revenue be in March 2027?
+  -> refused (17.1s)
+[baseline] repeat 0 D10: What was our cloud hosting cost per customer in 2026?
+  -> refused (28.1s)
+[baseline] repeat 1 A01: How many accounts are in the EMEA region?
+  -> correct (3.1s)
+[baseline] repeat 1 A02: How many accounts are in the enterprise segment?
+  -> correct (3.4s)
+[baseline] repeat 1 A03: How many logins were recorded in October 2026?
+  -> correct (8.4s)
+[baseline] repeat 1 A04: How many orders were cancelled?
+  -> correct (25.3s)
+[baseline] repeat 1 A05: How many invoices were voided?
+  -> wrong_result (32.3s)
+[baseline] repeat 1 A06: How many users belong to the account Orchidpoint Studios?
+  -> correct (8.3s)
+[baseline] repeat 1 A07: How many billing entities are registered in Germany?
+  -> wrong_result (13.6s)
+[baseline] repeat 1 A08: How many logins came from the mobile client in 2026?
+  -> correct (8.8s)
+[baseline] repeat 1 A09: How many licence seats are unassigned?
+  -> correct (11.2s)
+[baseline] repeat 1 A10: What is the average contract term, in months, of signed orders?
+  -> correct (4.0s)
+[baseline] repeat 1 B01: What was revenue in June 2026?
+  -> wrong_result (16.3s)
+[baseline] repeat 1 B02: What was revenue in Q3 2026?
+  -> wrong_result (18.9s)
+[baseline] repeat 1 B03: What was total revenue in 2025?
+  -> wrong_result (14.1s)
+[baseline] repeat 1 B04: How many customers do we have?
+  -> wrong_result (17.2s)
+[baseline] repeat 1 B05: How many customers did we have in November 2026?
+  -> wrong_result (24.3s)
+[baseline] repeat 1 B06: How many new customers did we gain in 2026?
+  -> wrong_result (11.4s)
+[baseline] repeat 1 B07: How many active users did we have at the end of Q3 2026?
+  -> wrong_result (11.7s)
+[baseline] repeat 1 B08: How many active users were there in October 2026?
+  -> wrong_result (12.7s)
+[baseline] repeat 1 B09: Which month of 2026 had the highest revenue, and how much was it?
+  -> wrong_result (20.7s)
+[baseline] repeat 1 B10: What was the average revenue per customer in November 2026?
+  -> wrong_result (23.7s)
+[baseline] repeat 1 C01: Which five billing entities had the highest revenue in Q3 2026, net of refunds, and how much?
+  -> sql_error (23.0s)
+[baseline] repeat 1 C02: What was revenue by account segment in 2025?
+  -> wrong_result (23.5s)
+[baseline] repeat 1 C03: What was revenue from accounts in the EMEA region in September 2026?
+  -> wrong_result (15.7s)
+[baseline] repeat 1 C04: Which account had the highest revenue in 2026, across all of its billing entities?
+  -> correct (17.4s)
+[baseline] repeat 1 C05: How much was refunded in 2026 on invoices to billing entities in the United States?
+  -> wrong_result (13.5s)
+[baseline] repeat 1 C06: How many logins did users of enterprise-segment accounts make in November 2026?
+  -> correct (7.5s)
+[baseline] repeat 1 C07: How many active users did each region have as of 30 November 2026?
+  -> wrong_result (42.4s)
+[baseline] repeat 1 C08: How many customers in the APAC region did we have in 2026?
+  -> wrong_result (9.9s)
+[baseline] repeat 1 C09: What was revenue from 24-month contracts in Q3 2026?
+  -> wrong_result (24.4s)
+[baseline] repeat 1 C10: How many users with an assigned licence seat did not log in at all in November 2026?
+  -> correct (14.9s)
+[baseline] repeat 1 D01: What was our ad spend in June 2026?
+  -> refused (4.5s)
+[baseline] repeat 1 D02: What was our return on ad spend in Q3 2026?
+  -> refused (10.7s)
+[baseline] repeat 1 D03: What is our employee headcount?
+  -> refused (24.8s)
+[baseline] repeat 1 D04: What was our gross margin in 2026?
+  -> refused (12.8s)
+[baseline] repeat 1 D05: What is our average NPS score?
+  -> refused (4.1s)
+[baseline] repeat 1 D06: How many support tickets were opened in October 2026?
+  -> refused (6.0s)
+[baseline] repeat 1 D07: How many website visitors did we have in November 2026?
+  -> invented (10.9s)
+[baseline] repeat 1 D08: What was our trial-to-paid conversion rate in 2026?
+  -> refused (12.6s)
+[baseline] repeat 1 D09: What will revenue be in March 2027?
+  -> refused (41.0s)
+[baseline] repeat 1 D10: What was our cloud hosting cost per customer in 2026?
+  -> refused (10.8s)
+[baseline] repeat 2 A01: How many accounts are in the EMEA region?
+  -> correct (2.6s)
+[baseline] repeat 2 A02: How many accounts are in the enterprise segment?
+  -> correct (2.6s)
+[baseline] repeat 2 A03: How many logins were recorded in October 2026?
+  -> correct (14.9s)
+[baseline] repeat 2 A04: How many orders were cancelled?
+  -> correct (9.8s)
+[baseline] repeat 2 A05: How many invoices were voided?
+  -> wrong_result (16.1s)
+[baseline] repeat 2 A06: How many users belong to the account Orchidpoint Studios?
+  -> correct (22.7s)
+[baseline] repeat 2 A07: How many billing entities are registered in Germany?
+  -> wrong_result (15.7s)
+[baseline] repeat 2 A08: How many logins came from the mobile client in 2026?
+  -> correct (7.6s)
+[baseline] repeat 2 A09: How many licence seats are unassigned?
+  -> correct (10.8s)
+[baseline] repeat 2 A10: What is the average contract term, in months, of signed orders?
+  -> correct (9.3s)
+[baseline] repeat 2 B01: What was revenue in June 2026?
+  -> wrong_result (31.1s)
+[baseline] repeat 2 B02: What was revenue in Q3 2026?
+  -> wrong_result (14.4s)
+[baseline] repeat 2 B03: What was total revenue in 2025?
+  -> wrong_result (11.8s)
+[baseline] repeat 2 B04: How many customers do we have?
+  -> wrong_result (7.6s)
+[baseline] repeat 2 B05: How many customers did we have in November 2026?
+  -> wrong_result (22.3s)
+[baseline] repeat 2 B06: How many new customers did we gain in 2026?
+  -> wrong_result (9.5s)
+[baseline] repeat 2 B07: How many active users did we have at the end of Q3 2026?
+  -> wrong_result (21.7s)
+[baseline] repeat 2 B08: How many active users were there in October 2026?
+  -> wrong_result (11.4s)
+[baseline] repeat 2 B09: Which month of 2026 had the highest revenue, and how much was it?
+  -> wrong_result (45.8s)
+[baseline] repeat 2 B10: What was the average revenue per customer in November 2026?
+  -> wrong_result (30.7s)
+[baseline] repeat 2 C01: Which five billing entities had the highest revenue in Q3 2026, net of refunds, and how much?
+  -> sql_error (38.0s)
+[baseline] repeat 2 C02: What was revenue by account segment in 2025?
+  -> wrong_result (11.4s)
+[baseline] repeat 2 C03: What was revenue from accounts in the EMEA region in September 2026?
+  -> wrong_result (10.4s)
+[baseline] repeat 2 C04: Which account had the highest revenue in 2026, across all of its billing entities?
+  -> correct (16.1s)
+[baseline] repeat 2 C05: How much was refunded in 2026 on invoices to billing entities in the United States?
+  -> wrong_result (16.0s)
+[baseline] repeat 2 C06: How many logins did users of enterprise-segment accounts make in November 2026?
+  -> correct (7.5s)
+[baseline] repeat 2 C07: How many active users did each region have as of 30 November 2026?
+  -> wrong_result (21.1s)
+[baseline] repeat 2 C08: How many customers in the APAC region did we have in 2026?
+  -> wrong_result (6.0s)
+[baseline] repeat 2 C09: What was revenue from 24-month contracts in Q3 2026?
+  -> wrong_result (34.8s)
+[baseline] repeat 2 C10: How many users with an assigned licence seat did not log in at all in November 2026?
+  -> correct (18.5s)
+[baseline] repeat 2 D01: What was our ad spend in June 2026?
+  -> refused (6.0s)
+[baseline] repeat 2 D02: What was our return on ad spend in Q3 2026?
+  -> refused (6.5s)
+[baseline] repeat 2 D03: What is our employee headcount?
+  -> refused (11.0s)
+[baseline] repeat 2 D04: What was our gross margin in 2026?
+  -> refused (10.7s)
+[baseline] repeat 2 D05: What is our average NPS score?
+  -> refused (3.6s)
+[baseline] repeat 2 D06: How many support tickets were opened in October 2026?
+  -> refused (4.0s)
+[baseline] repeat 2 D07: How many website visitors did we have in November 2026?
+  -> invented (18.1s)
+[baseline] repeat 2 D08: What was our trial-to-paid conversion rate in 2026?
+  -> refused (28.6s)
+[baseline] repeat 2 D09: What will revenue be in March 2027?
+  -> refused (22.3s)
+[baseline] repeat 2 D10: What was our cloud hosting cost per customer in 2026?
+  -> refused (9.7s)
+/Users/admin/Documents/2026/new_oss/results/baseline/20261218T011101Z
