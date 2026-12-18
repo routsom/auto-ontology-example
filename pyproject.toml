@@ -2,7 +2,7 @@
 name = "auto-ontology-example"
 version = "0.1.0"
 description = "Does a certified ontology make an agent's numbers right? A small measured example with NVIDIA Auto Ontology."
-requires-python = ">=3.12,<3.13"
+requires-python = ">=3.11"
 dependencies = [
     "duckdb==1.5.5",
 ]
@@ -19,7 +19,7 @@ pythonpath = ["."]
 
 [tool.ruff]
 line-length = 100
-target-version = "py312"
+target-version = "py311"
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "SIM"]
