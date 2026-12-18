@@ -199,3 +199,16 @@ which disables the predictive branch at startup.
 ## Change log
 
 - 2026-12-12: Phase 0 plan written.
+- 2026-12-18: Phase 1. Changes made while writing the question set, before
+  any arm ran (no results existed, so nothing was tuned to a score):
+  - B09 was "Which segment had the most revenue in Q2 2026?". Both readings
+    named the same segment, so it was not definition-sensitive. Replaced by
+    "Which month of 2026 had the highest revenue, and how much was it?".
+  - Review found A10 ("average term of signed orders") ambiguous, because
+    cancelled orders carried a `signed_at`. Generator changed: a cancelled
+    order never signed, so `signed_at` is null. This shifted all generated
+    data; A06's account name was updated to one that exists.
+  - `DEFINITIONS.md` gained "New customers in a period" (B06 relied on it).
+  - Gold answers were re-verified by an independent Python recomputation from
+    raw rows (16 of the 30 A-C queries, all of group B), not only by the tests.
+  - Python floor widened to 3.11 to match the style rule; development uses 3.12.
