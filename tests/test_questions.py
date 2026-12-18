@@ -5,6 +5,7 @@ from collections import Counter
 import duckdb
 import pytest
 
+from eval.checker import results_match
 from eval.questions import Question, load_questions
 
 QUESTIONS = load_questions()
@@ -50,11 +51,20 @@ def test_gold_sql_returns_a_real_answer(con: duckdb.DuckDBPyConnection, q: Quest
             assert value != 0, f"{q['id']} returned 0 in {row}"
 
 
+@pytest.mark.parametrize("q", ANSWERABLE, ids=lambda q: q["id"])
+def test_checker_accepts_gold_against_itself(con: duckdb.DuckDBPyConnection,
+                                             q: Question) -> None:
+    assert q["gold_sql"]
+    rows = con.execute(q["gold_sql"]).fetchall()
+    assert results_match(rows, rows)
+
+
 @pytest.mark.parametrize("q", DEFINITION_SENSITIVE, ids=lambda q: q["id"])
-def test_certified_and_other_reading_disagree(con: duckdb.DuckDBPyConnection,
-                                              q: Question) -> None:
-    """Group B exists to show the definition matters, so the readings must differ."""
+def test_checker_rejects_the_other_reading(con: duckdb.DuckDBPyConnection,
+                                           q: Question) -> None:
+    """Group B exists to show the definition matters, so the readings must differ,
+    and the tolerance and extra-column rules must not let the Sales reading pass."""
     assert q["gold_sql"] and "alt_sql" in q
-    gold = sorted(con.execute(q["gold_sql"]).fetchall())
-    alt = sorted(con.execute(q["alt_sql"]).fetchall())
-    assert gold != alt, f"{q['id']}: certified and other reading give the same answer"
+    gold = con.execute(q["gold_sql"]).fetchall()
+    alt = con.execute(q["alt_sql"]).fetchall()
+    assert not results_match(alt, gold)
