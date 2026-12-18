@@ -1,0 +1,33 @@
+# Layered on top of NVIDIA's vendor/auto-ontology/docker-compose.yml by `make setup`.
+# Changes only what this example needs:
+#   1. every published port is bound to 127.0.0.1 (the services trust callers;
+#      see NOTES.md, "Differences"),
+#   2. pgAdmin is not started (not needed; its image is unpinned),
+#   3. data/ is mounted read-only at /data for the DuckDB connection string.
+# NORTHWIND_DATA_DIR is set by the Makefile to the absolute path of data/.
+
+services:
+  postgres:
+    ports: !override
+      - "127.0.0.1:${POSTGRES_PORT}:5432"
+
+  pgadmin:
+    profiles: ["pgadmin"]
+    ports: !override
+      - "127.0.0.1:5050:80"
+
+  auto-ontology:
+    ports: !override
+      - "127.0.0.1:3001:3001"
+    volumes:
+      - "${NORTHWIND_DATA_DIR:?set by make setup}:/data:ro"
+
+  ingestion-service:
+    ports: !override
+      - "127.0.0.1:3002:3002"
+    volumes:
+      - "${NORTHWIND_DATA_DIR:?set by make setup}:/data:ro"
+
+  auto-ontology-frontend:
+    ports: !override
+      - "127.0.0.1:3000:3000"
