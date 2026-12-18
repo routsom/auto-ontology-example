@@ -19,3 +19,6 @@ __pycache__/
 # built by `make data`
 data/northwind.duckdb
 data/*.duckdb.wal
+
+# MCP server log from scripts/with_mcp.sh (local diagnostics only)
+results/mcp_server.log

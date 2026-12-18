@@ -13,6 +13,7 @@ mkdir -p "$ROOT/results"
   AUTO_ONTOLOGY_MCP_HOST=127.0.0.1 \
   AUTO_ONTOLOGY_MCP_PORT=3003 \
   AUTO_ONTOLOGY_MCP_PUBLIC_URL=http://localhost:3003 \
+  AUTO_ONTOLOGY_MCP_TIMEOUT_S=600 \
   exec uv run --frozen auto-ontology-mcp
 ) >"$LOG" 2>&1 &
 MCP_PID=$!

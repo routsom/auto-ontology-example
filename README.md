@@ -95,7 +95,9 @@ tests/                 pytest suite
 
 ## Reproduce
 
-Needs [uv](https://docs.astral.sh/uv/). Docker is needed from Phase 3.
+Needs [uv](https://docs.astral.sh/uv/). From Phase 3, Docker with Compose v2
+and the BuildKit `buildx` plugin (NVIDIA's Dockerfile uses `RUN --mount`), and
+about 4 CPUs and 8 GB of memory for the Docker VM.
 
 ```bash
 make data            # build data/northwind.duckdb (deterministic)
