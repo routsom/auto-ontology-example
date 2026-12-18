@@ -10,6 +10,7 @@ Run: uv run python -m data.generate
 from __future__ import annotations
 
 import csv
+import hashlib
 import itertools
 import random
 import tempfile
@@ -28,6 +29,12 @@ ORDERS_START = date(2025, 1, 1)
 DATA_END = date(2026, 11, 30)
 
 N_ACCOUNTS = 120
+
+# Content digest of the database built with SEED (see content_digest). Tests
+# check it, and eval runs refuse to start on a database that does not match.
+# If you change the generator on purpose, update this value, rerun both eval
+# arms and record the change in NOTES.md.
+EXPECTED_DIGEST = "67b04cb62e9b4889005442b817b4ee3008c0ff3ee10192c53f88cabc428dea2b"
 
 SCHEMA = {
     "accounts": """
@@ -322,6 +329,24 @@ def build(path: Path = DEFAULT_PATH, seed: int = SEED) -> None:
                 f"read_csv('{csv_path}', header = true, all_varchar = true, nullstr = '')"
             )
         con.execute("CHECKPOINT")
+
+
+def content_digest(db_path: Path) -> str:
+    """Hash every table's rows in a fixed order.
+
+    Compares contents, not file bytes: DuckDB's file layout is not guaranteed
+    to be byte-identical between two writes of the same data.
+    """
+    digest = hashlib.sha256()
+    with duckdb.connect(str(db_path), read_only=True) as con:
+        tables = [r[0] for r in con.execute(
+            "SELECT table_name FROM information_schema.tables ORDER BY table_name"
+        ).fetchall()]
+        for table in tables:
+            digest.update(table.encode())
+            for row in con.execute(f"SELECT * FROM {table} ORDER BY ALL").fetchall():
+                digest.update(repr(row).encode())
+    return digest.hexdigest()
 
 
 def main() -> None:
