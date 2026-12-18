@@ -53,6 +53,8 @@ All amounts are in US dollars.
   non-void invoice whose `period_start` falls in the period.
 - **Customers (no period given):** distinct billing entities with at least one
   non-void invoice ever.
+- **New customers in a period:** billing entities whose earliest non-void
+  invoice has a `period_start` in that period.
 - `billing_entities.status` is administrative (whether the legal entity is
   still open). It does not decide whether something is a customer.
 - **Not a customer:** an account (`accounts`), or a billing entity that has
@@ -78,7 +80,8 @@ These carry the other team's meaning under their own names.
 - **Owner:** Sales Operations
 - **Definition:** booked contract value at signing: `orders.amount` for orders
   with `status = 'signed'`, attributed to the month of `signed_at`.
-  Cancelled and pending orders are not bookings.
+  Cancelled and pending orders were never signed (`signed_at` is null) and
+  are not bookings.
 - This is what Sales calls "revenue". It is not revenue.
 
 ### Account
