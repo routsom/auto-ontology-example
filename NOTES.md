@@ -245,3 +245,32 @@ which disables the predictive branch at startup.
     B09 answered "November"; B09 still fails on its amount (gross, not net).
     All 120 baseline answers were re-scored with the new checker: 0 verdicts
     changed.
+- 2026-12-18: Phase 3 setup.
+  - Docker: Colima at 4 CPU / 8 GB. NVIDIA's Dockerfile uses `RUN --mount`,
+    so Docker needs the BuildKit `buildx` plugin (installed: v0.39.1, checksum
+    checked against GitHub's published digest). Now in the README.
+  - `make setup` layers `compose.local.yml` on NVIDIA's compose file: every
+    port on 127.0.0.1, Postgres on host port 55432, pgAdmin off, `data/` mounted
+    read-only. `scripts/init_env.sh` generates the local secrets into `.env`.
+  - Scripted MCP OAuth (`eval/mcp_auth.py`) worked against the live server
+    as planned: sign-in, dynamic registration, PKCE, consent, token.
+  - **`check_readiness` misreports env connections.** It counts only
+    UI-managed connections, and DuckDB can only be configured through
+    `CONNECTION_STRINGS`, so it reports "no database connection" although
+    `ask_question` runs SQL fine (verified). In a smoke test the agent believed
+    it and refused. The ontology arm therefore does not offer `check_readiness`
+    and its prompt says the deployment was checked and is ready. The other 8
+    MCP tools are offered. Recorded in each run's `arm_config`.
+  - **Structured output fails for some calls on NVIDIA's hosted endpoint.**
+    `langchain-nvidia-ai-endpoints` 1.4.3 sends `guided_json`, which the
+    endpoint rejects with HTTP 400 for some schemas (`FkHitSelection` during
+    compilation, `QuestionExtractionLiteModel` in `check_answerable`). Auto
+    Ontology retries for about 2 minutes, then falls back. Effects: likely the
+    reason only 3 relationships were inferred; `check_answerable` takes about
+    4 minutes. Not patched: the arm measures v1.3.0 with its default model and
+    endpoint. The MCP server's non-chat timeout was raised from 30 s to 600 s
+    (`AUTO_ONTOLOGY_MCP_TIMEOUT_S`) so `check_answerable` can finish.
+  - Certification: see `results/certification_log.md`. The certified ontology
+    was committed (`fe15c50`) before the ontology arm's first question.
+  - The Ossie export in v1.3.0 does not include SQL attributes, so the native
+    export is kept as well.
