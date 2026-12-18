@@ -121,17 +121,13 @@ def _make_arm(name: str, db_path: Path) -> Arm:
 
         return BaselineArm(model, db_path)
     if name == "ontology":
-        from eval.mcp_auth import access_token
+        from eval.mcp_auth import McpAuth
         from eval.ontology import OntologyArm, mcp_connector
 
-        app_url = _env("APP_URL")
         mcp_public_url = _env("AUTO_ONTOLOGY_MCP_PUBLIC_URL")
-
-        def token() -> str:  # a fresh grant per question; tokens are short-lived
-            return access_token(app_url, mcp_public_url, _env("AUTO_ONTOLOGY_ADMIN_EMAIL"),
-                                _env("AUTO_ONTOLOGY_ADMIN_PASSWORD"))
-
-        return OntologyArm(model, mcp_connector(mcp_public_url.rstrip("/") + "/mcp", token),
+        auth = McpAuth(_env("APP_URL"), mcp_public_url, _env("AUTO_ONTOLOGY_ADMIN_EMAIL"),
+                       _env("AUTO_ONTOLOGY_ADMIN_PASSWORD"))
+        return OntologyArm(model, mcp_connector(mcp_public_url.rstrip("/") + "/mcp", auth.token),
                            describe_extra={"auto_ontology": NVIDIA_PIN,
                                            "mcp_url": mcp_public_url.rstrip("/") + "/mcp"},
                            exclude_tools=frozenset({"check_readiness"}),
