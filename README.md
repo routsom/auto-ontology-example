@@ -155,6 +155,9 @@ To be completed with the results. At least:
 
 ## License and attribution
 
+The code, data generator, questions and results in this repo are MIT licensed
+(`LICENSE`).
+
 NVIDIA Auto Ontology is Copyright NVIDIA Corporation and licensed under the
 Apache License 2.0. This repo does not include or modify its code; it clones
 the pinned release at setup time. This is not an NVIDIA project.
