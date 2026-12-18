@@ -1,6 +1,6 @@
 """Run one eval arm over the question set and record every answer.
 
-    uv run python -m eval.run_eval --arm baseline [--repeats N] [--only A01,B01]
+    uv run python -m eval.run_eval --arm baseline|ontology [--repeats N] [--only A01,B01]
 
 Writes results/<arm>/<run-id>/run.json (settings) and answers.jsonl (one
 scored record per question and repeat, with the raw model output). A run can
@@ -13,6 +13,7 @@ import argparse
 import dataclasses
 import hashlib
 import json
+import os
 import subprocess
 import sys
 from datetime import UTC, datetime
@@ -30,6 +31,7 @@ from eval.scoring import Scorer
 
 ROOT = Path(__file__).parents[1]
 RESULTS = ROOT / "results"
+NVIDIA_PIN = "v1.3.0 (25318762ed36b717b4d87a6826e09ea42fccef3f)"
 
 
 def _now() -> str:
@@ -112,13 +114,34 @@ def _make_arm(name: str, db_path: Path) -> Arm:
         from eval.baseline import BaselineArm
 
         return BaselineArm(model, db_path)
+    if name == "ontology":
+        from eval.mcp_auth import access_token
+        from eval.ontology import OntologyArm, mcp_connector
+
+        app_url = _env("APP_URL")
+        mcp_public_url = _env("AUTO_ONTOLOGY_MCP_PUBLIC_URL")
+
+        def token() -> str:  # a fresh grant per question; tokens are short-lived
+            return access_token(app_url, mcp_public_url, _env("AUTO_ONTOLOGY_ADMIN_EMAIL"),
+                                _env("AUTO_ONTOLOGY_ADMIN_PASSWORD"))
+
+        return OntologyArm(model, mcp_connector(mcp_public_url.rstrip("/") + "/mcp", token),
+                           describe_extra={"auto_ontology": NVIDIA_PIN,
+                                           "mcp_url": mcp_public_url.rstrip("/") + "/mcp"})
     raise SystemExit(f"unknown arm {name!r}")
+
+
+def _env(name: str) -> str:
+    value = os.environ.get(name)
+    if not value:
+        raise RuntimeError(f"Set {name} in .env (run scripts/init_env.sh)")
+    return value
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--arm", required=True, choices=["baseline"])
+    parser.add_argument("--arm", required=True, choices=["baseline", "ontology"])
     parser.add_argument("--repeats", type=int, default=1)
     parser.add_argument("--only", help="comma-separated question ids")
     parser.add_argument("--run-id", help="resume or name a run (default: UTC timestamp)")
