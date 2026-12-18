@@ -212,3 +212,21 @@ which disables the predictive branch at startup.
   - Gold answers were re-verified by an independent Python recomputation from
     raw rows (16 of the 30 A-C queries, all of group B), not only by the tests.
   - Python floor widened to 3.11 to match the style rule; development uses 3.12.
+- 2026-12-18: Phase 2 harness (before any model call).
+  - Checker rule (agreed with the user): order-insensitive, same row count,
+    every gold column must appear among the agent's columns (extras allowed),
+    numbers within 0.01% relative, strings case-insensitive, a first-of-month
+    gold date is a month answer. Tests prove no group B Sales reading passes.
+  - Verdicts: `correct`, `wrong_result`, `sql_error`, `refused`, `invalid`;
+    for group D, `refused` passes, `invented` / `answered_sql_error` fail.
+  - Agent SQL runs read-only, with file access disabled and locked, and a 30 s
+    timeout. Harness failures (missing database, gold SQL error) raise instead
+    of being scored against the agent.
+  - Runs refuse to start unless the database digest equals the pinned one.
+  - Model resolution mirrors Auto Ontology's REASONING role; temperature 0.0,
+    max_tokens 8192, no extra thinking flags (Auto Ontology passes none).
+  - Baseline context: DDL (which declares the foreign keys, as Auto Ontology
+    also reads them) plus the first 3 rows of each table by id. Those rows
+    happen to show only `paid` invoices and `assigned` seats, so the baseline
+    sees no other status values; the ontology arm learns values through
+    Auto Ontology's profiling. This asymmetry goes in the report.
