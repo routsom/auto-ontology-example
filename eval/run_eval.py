@@ -32,6 +32,12 @@ from eval.scoring import Scorer
 ROOT = Path(__file__).parents[1]
 RESULTS = ROOT / "results"
 NVIDIA_PIN = "v1.3.0 (25318762ed36b717b4d87a6826e09ea42fccef3f)"
+# check_readiness counts only UI-managed connections, and DuckDB can only be
+# connected through CONNECTION_STRINGS, so it reports "no database connection"
+# for this deployment although SQL executes (NOTES.md). It is hidden from the
+# agent, which is told the truth instead.
+READINESS_NOTE = ("This Auto Ontology deployment has been checked and is ready: its "
+                  "semantic layer is compiled and its database connection executes SQL.")
 
 
 def _now() -> str:
@@ -127,7 +133,9 @@ def _make_arm(name: str, db_path: Path) -> Arm:
 
         return OntologyArm(model, mcp_connector(mcp_public_url.rstrip("/") + "/mcp", token),
                            describe_extra={"auto_ontology": NVIDIA_PIN,
-                                           "mcp_url": mcp_public_url.rstrip("/") + "/mcp"})
+                                           "mcp_url": mcp_public_url.rstrip("/") + "/mcp"},
+                           exclude_tools=frozenset({"check_readiness"}),
+                           context_note=READINESS_NOTE)
     raise SystemExit(f"unknown arm {name!r}")
 
 

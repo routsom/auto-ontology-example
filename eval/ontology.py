@@ -75,16 +75,20 @@ def _assistant_record(message: Any) -> dict[str, Any]:
 class OntologyArm:
     name = "ontology"
 
-    def __init__(self, model: ChatModel, connect: Connect, describe_extra: dict | None = None
-                 ) -> None:
+    def __init__(self, model: ChatModel, connect: Connect, describe_extra: dict | None = None,
+                 exclude_tools: frozenset[str] = frozenset(), context_note: str = "") -> None:
         self.model = model
         self.connect = connect
         self.describe_extra = describe_extra or {}
+        self.exclude_tools = exclude_tools
+        self.context_note = context_note
 
     def describe(self) -> dict[str, Any]:
-        return {**self.model.config.describe(), "tools": "Auto Ontology MCP (all tools)",
+        return {**self.model.config.describe(),
+                "tools": "Auto Ontology MCP, all tools except: "
+                         + (", ".join(sorted(self.exclude_tools)) or "none"),
                 "max_tool_calls": MAX_TOOL_CALLS, "context": "question only",
-                **self.describe_extra}
+                "context_note": self.context_note, **self.describe_extra}
 
     def answer(self, question: str) -> ArmResult:
         return asyncio.run(self._answer(question))
@@ -96,10 +100,13 @@ class OntologyArm:
         transcript: list[dict[str, Any]] = [{"role": "user", "content": question}]
 
         async with self.connect() as session:
-            tools = [_openai_tool(t) for t in session.tools]
+            tools = [_openai_tool(t) for t in session.tools
+                     if t["name"] not in self.exclude_tools]
+            offered = {t["function"]["name"] for t in tools}
+            note = f"{self.context_note}\n\n" if self.context_note else ""
             messages: list[dict[str, Any]] = [
-                {"role": "system",
-                 "content": f"{INSTRUCTIONS}\n\n{ONTOLOGY_CONTEXT}{session.instructions}"},
+                {"role": "system", "content":
+                    f"{INSTRUCTIONS}\n\n{note}{ONTOLOGY_CONTEXT}{session.instructions}"},
                 {"role": "user", "content": question},
             ]
 
@@ -123,7 +130,7 @@ class OntologyArm:
             message = await call_model(offer_tools=True)
             while message.tool_calls:
                 for call in message.tool_calls:
-                    result = await self._run_tool(session, call, usage)
+                    result = await self._run_tool(session, call, usage, offered)
                     reply = {"role": "tool", "tool_call_id": call.id, "content": result}
                     messages.append(reply)
                     transcript.append({**reply, "name": call.function.name})
@@ -138,7 +145,10 @@ class OntologyArm:
                          latency_s=time.monotonic() - start, retries=retries)
 
     @staticmethod
-    async def _run_tool(session: ToolSession, call: Any, usage: dict[str, int]) -> str:
+    async def _run_tool(session: ToolSession, call: Any, usage: dict[str, int],
+                        offered: set[str]) -> str:
+        if call.function.name not in offered:
+            return f"Error: tool {call.function.name!r} is not available here."
         try:
             arguments = json.loads(call.function.arguments or "{}")
             if not isinstance(arguments, dict):

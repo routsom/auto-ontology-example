@@ -138,3 +138,22 @@ def test_malformed_tool_arguments_are_reported_to_the_model() -> None:
 
     assert session.calls == []
     assert "arguments" in model.seen[1][-1]["content"]
+
+
+def test_excluded_tools_are_not_offered_or_callable() -> None:
+    class TwoToolSession(FakeSession):
+        tools = [*FakeSession.tools,
+                 {"name": "check_readiness", "description": "Ready?", "inputSchema": {}}]
+
+    model = FakeModel([
+        _message(tool_calls=[("c1", "check_readiness", {})]),
+        _message(content=FINAL),
+    ])
+    session = TwoToolSession()
+    arm = _arm(model, session)
+    arm.exclude_tools = frozenset({"check_readiness"})
+    arm.answer("q")
+
+    assert [t["function"]["name"] for t in model.tools_offered[0]] == ["ask_question"]
+    assert session.calls == []
+    assert "not available" in model.seen[1][-1]["content"]
