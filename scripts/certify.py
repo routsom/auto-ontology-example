@@ -201,7 +201,8 @@ def main() -> None:
         for table, attrs in SQL_ATTRIBUTES.items():
             for name, _, expression in attrs:
                 rows = con.execute(expression).fetchall()
-                assert rows, f"{name} returned no rows"
+                if not rows:
+                    raise SystemExit(f"{name} returned no rows")
                 print(f"checked  {table}: {name!r} -> {len(rows)} row(s), e.g. {rows[0]}")
 
     http = session()
@@ -211,10 +212,17 @@ def main() -> None:
         tables = _term_tables(http, term)
         if len(tables) != 1:
             raise SystemExit(f"term {term['name']!r} spans {tables}; review by hand")
-        by_table[tables.pop()] = term
+        table = tables.pop()
+        if table in by_table:
+            raise SystemExit(f"terms {by_table[table]['name']!r} and {term['name']!r} both "
+                             f"cover {table}; review by hand")
+        by_table[table] = term
     missing = TERMS.keys() - by_table.keys()
     if missing:
         raise SystemExit(f"no drafted term for tables {sorted(missing)}")
+    unknown = {k for k in COLUMNS if k[0] not in by_table}
+    if unknown:
+        raise SystemExit(f"column edits for unknown tables: {unknown}")
 
     def write(method: str, path: str, body: dict[str, Any]) -> None:
         print(f"{'apply' if args.apply else 'would'}  {method} {path} {body}")
@@ -246,10 +254,6 @@ def main() -> None:
         for attr in _data(get(http, f"/api/terms/{term['id']}/sql-attributes")):
             if attr["name"] in ours and not attr["certified"]:
                 write("PATCH", f"/api/sql-attributes/{attr['id']}", {"certified": True})
-
-    unknown = {k for k in COLUMNS if k[0] not in by_table}
-    if unknown:
-        raise SystemExit(f"column edits for unknown tables: {unknown}")
 
 
 if __name__ == "__main__":
