@@ -118,6 +118,13 @@ recorded here so the reader can discount it.
   Seat holder as separately named terms. Without a create-term endpoint, they
   are SQL attributes on the Order and Licence Seat terms, with the definitions
   in the term descriptions.
+- **"Active users" is not parameterised.** The SQL attribute counts the 30
+  days ending on `current_date`, while the certified definition takes a date
+  D. Auto Ontology takes a SQL attribute as one fixed query, so the attribute is a
+  template and the Login term's description states how to apply it to D.
+  Questions about a past date or month (B07, B08, C07) depend on the agent
+  doing that substitution. Recorded after the run, from the review; not
+  changed.
 - **Certification is a flag, not a workflow.** NVIDIA's docs say the certified
   fields are not an atomic review or promotion system; this log is the review
   record.

@@ -169,7 +169,9 @@ make setup           # fetch Auto Ontology v1.3.0, fill .env, build and start it
 
 Then turn on semantic compilation (Settings > Semantic Compilation in the UI at
 <http://localhost:3000>, or `PUT /api/configurations/semantic-compilation`),
-wait for it to finish, and certify:
+wait for it to finish, and certify. These steps are deliberately not a Make
+target: certification is the human review step in NVIDIA's design, and a fresh
+compile needs that review before `certify.py` is applied.
 
 ```bash
 uv run python scripts/certify.py --apply   # the reviewed edits, see results/certification_log.md
@@ -217,8 +219,12 @@ services are bound to localhost (`compose.local.yml`).
   have?"). See `results/certification_log.md`.
 - **The arms see different things.** The baseline gets the schema and three
   sample rows per table; the ontology arm gets neither, only what the tools
-  return, including Auto Ontology's sample values. Neither gets exemplars or
-  the definitions.
+  return, including Auto Ontology's sample values. Both share the same
+  answer instructions, including "refuse if the database cannot answer". The
+  ontology arm's prompt adds tool guidance (use the SQL `ask_question` ran,
+  refuse if the tools show the data cannot answer) and a note that the
+  deployment is ready (see `check_readiness` below). Neither gets exemplars
+  or the definitions.
 - **Not the full product as shipped.** `check_readiness` was hidden from the
   agent because it wrongly reports no database connection for a DuckDB file.
   NVIDIA's hosted endpoint rejects some of Auto Ontology's structured-output

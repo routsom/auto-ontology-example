@@ -293,3 +293,15 @@ which disables the predictive branch at startup.
   run id once the endpoint answered again. `run.part2.log` is the log of the
   second part. After the run, Auto Ontology's container log is checked for
   model failures inside any recorded answer's time window.
+- 2026-12-19: Code review fixes after the run. None changes a recorded answer or
+  the report (`results/REPORT.md` regenerates byte for byte):
+  - The ontology arm now counts every tool call against the 12-call budget,
+    including calls to unavailable tools or with malformed arguments, and caps
+    a single turn at the budget. In the recorded run no call was rejected and
+    no attempt went over 12 calls, so the run behaved as the fixed code would.
+  - `scripts/certify.py` checks every precondition before writing, and stops if
+    two drafted terms cover one table.
+  - `scripts/with_mcp.sh` fails if the MCP server is not ready within 120 s.
+  - `eval/report.py` handles an empty group (a partial run).
+  - Documentation: the README states the ontology arm's extra prompt text, and
+    the certification log records that "Active users" uses `current_date`.
