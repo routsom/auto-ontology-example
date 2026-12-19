@@ -1,0 +1,8 @@
+cff-version: 1.2.0
+message: "If you use this experiment or its harness, please cite it."
+title: "auto-ontology-example: does a certified ontology make an agent's numbers right?"
+authors:
+  - name: "Som Rout"
+license: MIT
+repository-code: "https://github.com/routsom/auto-ontology-example"
+date-released: 2026-12-19
