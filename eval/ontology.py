@@ -16,6 +16,7 @@ import time
 from collections.abc import Callable
 from contextlib import AbstractAsyncContextManager, asynccontextmanager
 from dataclasses import dataclass
+from datetime import timedelta
 from typing import Any, Protocol
 
 from eval.arm import ArmResult
@@ -25,6 +26,10 @@ from eval.prompts import INSTRUCTIONS
 MAX_TOOL_CALLS = 12
 # Tool output beyond this many characters is cut before it reaches the model.
 MAX_TOOL_RESULT_CHARS = 20_000
+# Client-side wait for one MCP tool call. NVIDIA's MCP server gives ask_question
+# 900 s (AUTO_ONTOLOGY_MCP_CHAT_TIMEOUT_S); scripts/with_mcp.sh gives the other
+# tools 600 s (AUTO_ONTOLOGY_MCP_TIMEOUT_S). This waits a little longer than both.
+MCP_CALL_TIMEOUT_S = 960.0
 
 ONTOLOGY_CONTEXT = """\
 You reach the database only through the Auto Ontology MCP tools listed below. \
@@ -75,7 +80,8 @@ def _assistant_record(message: Any) -> dict[str, Any]:
 class OntologyArm:
     name = "ontology"
 
-    def __init__(self, model: ChatModel, connect: Connect, describe_extra: dict | None = None,
+    def __init__(self, model: ChatModel, connect: Connect,
+                 describe_extra: dict[str, Any] | None = None,
                  exclude_tools: frozenset[str] = frozenset(), context_note: str = "") -> None:
         self.model = model
         self.connect = connect
@@ -130,7 +136,11 @@ class OntologyArm:
             message = await call_model(offer_tools=True)
             while message.tool_calls:
                 for call in message.tool_calls:
-                    result = await self._run_tool(session, call, usage, offered)
+                    if usage["tool_calls"] >= MAX_TOOL_CALLS:
+                        result = BUDGET_EXHAUSTED  # every call id still needs a reply
+                    else:
+                        usage["tool_calls"] += 1
+                        result = await self._run_tool(session, call, offered)
                     reply = {"role": "tool", "tool_call_id": call.id, "content": result}
                     messages.append(reply)
                     transcript.append({**reply, "name": call.function.name})
@@ -145,8 +155,9 @@ class OntologyArm:
                          latency_s=time.monotonic() - start, retries=retries)
 
     @staticmethod
-    async def _run_tool(session: ToolSession, call: Any, usage: dict[str, int],
-                        offered: set[str]) -> str:
+    async def _run_tool(session: ToolSession, call: Any, offered: set[str]) -> str:
+        """Run one tool call. Every call the model makes counts against the budget,
+        including ones rejected here, so a model repeating a bad call still stops."""
         if call.function.name not in offered:
             return f"Error: tool {call.function.name!r} is not available here."
         try:
@@ -155,7 +166,6 @@ class OntologyArm:
                 raise ValueError("not an object")
         except ValueError as exc:
             return f"Error: the tool arguments were not a JSON object ({exc}). Try again."
-        usage["tool_calls"] += 1
         result = await session.call_tool(call.function.name, arguments)
         text = result.text
         if len(text) > MAX_TOOL_RESULT_CHARS:
@@ -173,8 +183,6 @@ class _McpSession:
         self.tools = tools
 
     async def call_tool(self, name: str, arguments: dict[str, Any]) -> ToolResult:
-        from datetime import timedelta
-
         try:
             result = await self._session.call_tool(
                 name, arguments, read_timeout_seconds=timedelta(seconds=MCP_CALL_TIMEOUT_S))
@@ -184,10 +192,6 @@ class _McpSession:
         if not parts and result.structuredContent is not None:
             parts = [json.dumps(result.structuredContent)]
         return ToolResult(text="\n".join(parts), is_error=bool(result.isError))
-
-
-# ask_question runs a multi-step agent; NVIDIA's MCP server allows it 900 s.
-MCP_CALL_TIMEOUT_S = 960.0
 
 
 def mcp_connector(url: str, token: Callable[[], str]) -> Connect:

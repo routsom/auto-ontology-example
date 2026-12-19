@@ -157,3 +157,28 @@ def test_excluded_tools_are_not_offered_or_callable() -> None:
     assert [t["function"]["name"] for t in model.tools_offered[0]] == ["ask_question"]
     assert session.calls == []
     assert "not available" in model.seen[1][-1]["content"]
+
+
+def test_calls_to_unavailable_tools_count_against_the_budget() -> None:
+    looping = [_message(tool_calls=[(f"c{i}", "drop_table", {})]) for i in range(MAX_TOOL_CALLS)]
+    model = FakeModel([*looping, _message(content=FINAL)])
+    session = FakeSession()
+    result = _arm(model, session).answer("q")
+
+    assert session.calls == []
+    assert model.tools_offered[-1] is None
+    assert result.text == FINAL
+    assert result.usage["tool_calls"] == MAX_TOOL_CALLS
+
+
+def test_one_turn_cannot_run_more_tools_than_the_budget() -> None:
+    burst = [(f"c{i}", "ask_question", {"question": "q"}) for i in range(MAX_TOOL_CALLS + 3)]
+    model = FakeModel([_message(tool_calls=burst), _message(content=FINAL)])
+    session = FakeSession()
+    result = _arm(model, session).answer("q")
+
+    assert len(session.calls) == MAX_TOOL_CALLS
+    replies = [m for m in model.seen[1] if m["role"] == "tool"]
+    assert len(replies) == MAX_TOOL_CALLS + 3  # every call id still gets a reply
+    assert "all" in replies[-1]["content"] and "tool calls" in replies[-1]["content"]
+    assert result.text == FINAL
