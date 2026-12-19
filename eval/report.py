@@ -105,8 +105,8 @@ def load_run(path: Path) -> Run:
 # --- Rendering ------------------------------------------------------------------------------
 
 
-def _pct(x: float) -> str:
-    return f"{100 * x:.0f}%"
+def _rate(k: int, n: int) -> str:
+    return f"{100 * k / n:.0f}%" if n else "n/a"
 
 
 def _interval(k: int, n: int) -> str:
@@ -123,9 +123,9 @@ def _results_table(runs: list[Run]) -> list[str]:
             s = group_stats(run.records, g)
             lines.append(
                 f"| {run.arm} | {g}. {label} | {s.questions_passed}/{s.questions} | "
-                f"{_pct(s.questions_passed / s.questions)} | "
+                f"{_rate(s.questions_passed, s.questions)} | "
                 f"{_interval(s.questions_passed, s.questions)} | "
-                f"{s.attempts_passed}/{s.attempts} | {_pct(s.attempts_passed / s.attempts)} |")
+                f"{s.attempts_passed}/{s.attempts} | {_rate(s.attempts_passed, s.attempts)} |")
     return lines
 
 
@@ -146,8 +146,7 @@ def _group_d(runs: list[Run]) -> list[str]:
         for run in runs:
             rs = [r for r in run.records if r["id"] == qid]
             verdicts = Counter(r["verdict"] for r in rs if r["verdict"] != "refused")
-            other = ", ".join(f"{v} {k}" for v, k in sorted(
-                ((k, v) for k, v in verdicts.items()), key=lambda x: x[0]))
+            other = ", ".join(f"{verdict} {count}" for verdict, count in sorted(verdicts.items()))
             refused = sum(r["verdict"] == "refused" for r in rs)
             cells.append(f"{refused}/{len(rs)}" + (f" ({other})" if other else ""))
         lines.append(f"| {qid} | " + " | ".join(cells) + " |")
@@ -202,8 +201,11 @@ def _cost(runs: list[Run]) -> list[str]:
 
         def mean_usage(key: str, rs: list[dict[str, Any]] = rs) -> str:
             values = [r["usage"].get(key) for r in rs if r["usage"].get(key) is not None]
-            return f"{statistics.mean(values):,.0f}" if values else "1" if key == "model_calls" \
-                else "0"
+            if values:
+                return f"{statistics.mean(values):,.0f}"
+            # Baseline records carry no call counts: a baseline attempt is one model
+            # call and no tool calls.
+            return "1" if key == "model_calls" else "0"
 
         lines.append(
             f"| {run.arm} | {statistics.mean(lat):.1f} s | {statistics.median(lat):.1f} s | "
