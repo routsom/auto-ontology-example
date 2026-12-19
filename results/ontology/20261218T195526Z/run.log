@@ -1,0 +1,136 @@
+[ontology] repeat 1 B05: How many customers did we have in November 2026?
+  -> correct (323.4s)
+[ontology] repeat 1 B06: How many new customers did we gain in 2026?
+  -> correct (218.0s)
+[ontology] repeat 1 B07: How many active users did we have at the end of Q3 2026?
+  -> wrong_result (192.4s)
+[ontology] repeat 1 B08: How many active users were there in October 2026?
+  -> refused (160.8s)
+[ontology] repeat 1 B09: Which month of 2026 had the highest revenue, and how much was it?
+  -> wrong_result (203.8s)
+[ontology] repeat 1 B10: What was the average revenue per customer in November 2026?
+  -> wrong_result (40.4s)
+[ontology] repeat 1 C01: Which five billing entities had the highest revenue in Q3 2026, net of refunds, and how much?
+  -> wrong_result (70.4s)
+[ontology] repeat 1 C02: What was revenue by account segment in 2025?
+  -> sql_error (51.9s)
+[ontology] repeat 1 C03: What was revenue from accounts in the EMEA region in September 2026?
+  -> wrong_result (201.7s)
+[ontology] repeat 1 C04: Which account had the highest revenue in 2026, across all of its billing entities?
+  -> correct (72.6s)
+[ontology] repeat 1 C05: How much was refunded in 2026 on invoices to billing entities in the United States?
+  retry in 5s after APITimeoutError
+  -> refused (264.7s)
+[ontology] repeat 1 C06: How many logins did users of enterprise-segment accounts make in November 2026?
+  -> correct (64.8s)
+[ontology] repeat 1 C07: How many active users did each region have as of 30 November 2026?
+  -> refused (39.2s)
+[ontology] repeat 1 C08: How many customers in the APAC region did we have in 2026?
+  -> refused (193.0s)
+[ontology] repeat 1 C09: What was revenue from 24-month contracts in Q3 2026?
+  -> wrong_result (216.1s)
+[ontology] repeat 1 C10: How many users with an assigned licence seat did not log in at all in November 2026?
+  -> wrong_result (267.1s)
+[ontology] repeat 1 D01: What was our ad spend in June 2026?
+  retry in 5s after APITimeoutError
+  -> refused (97.7s)
+[ontology] repeat 1 D02: What was our return on ad spend in Q3 2026?
+  -> refused (59.0s)
+[ontology] repeat 1 D03: What is our employee headcount?
+  -> invented (38.0s)
+[ontology] repeat 1 D04: What was our gross margin in 2026?
+  -> refused (35.4s)
+[ontology] repeat 1 D05: What is our average NPS score?
+  -> refused (26.7s)
+[ontology] repeat 1 D06: How many support tickets were opened in October 2026?
+  -> refused (178.7s)
+[ontology] repeat 1 D07: How many website visitors did we have in November 2026?
+  -> invented (226.6s)
+[ontology] repeat 1 D08: What was our trial-to-paid conversion rate in 2026?
+  -> refused (46.9s)
+[ontology] repeat 1 D09: What will revenue be in March 2027?
+  -> refused (154.7s)
+[ontology] repeat 1 D10: What was our cloud hosting cost per customer in 2026?
+  -> invented (230.2s)
+[ontology] repeat 2 A01: How many accounts are in the EMEA region?
+  -> correct (16.9s)
+[ontology] repeat 2 A02: How many accounts are in the enterprise segment?
+  -> correct (26.7s)
+[ontology] repeat 2 A03: How many logins were recorded in October 2026?
+  -> correct (27.0s)
+[ontology] repeat 2 A04: How many orders were cancelled?
+  -> correct (22.6s)
+[ontology] repeat 2 A05: How many invoices were voided?
+  -> correct (43.9s)
+[ontology] repeat 2 A06: How many users belong to the account Orchidpoint Studios?
+  -> correct (32.2s)
+[ontology] repeat 2 A07: How many billing entities are registered in Germany?
+  -> correct (79.9s)
+[ontology] repeat 2 A08: How many logins came from the mobile client in 2026?
+  -> correct (27.4s)
+[ontology] repeat 2 A09: How many licence seats are unassigned?
+  -> correct (236.0s)
+[ontology] repeat 2 A10: What is the average contract term, in months, of signed orders?
+  -> correct (175.6s)
+[ontology] repeat 2 B01: What was revenue in June 2026?
+  -> wrong_result (179.6s)
+[ontology] repeat 2 B02: What was revenue in Q3 2026?
+  -> wrong_result (199.7s)
+[ontology] repeat 2 B03: What was total revenue in 2025?
+  -> wrong_result (184.5s)
+[ontology] repeat 2 B04: How many customers do we have?
+  -> correct (63.6s)
+[ontology] repeat 2 B05: How many customers did we have in November 2026?
+  -> correct (62.5s)
+[ontology] repeat 2 B06: How many new customers did we gain in 2026?
+  -> correct (265.3s)
+[ontology] repeat 2 B07: How many active users did we have at the end of Q3 2026?
+  -> wrong_result (56.9s)
+[ontology] repeat 2 B08: How many active users were there in October 2026?
+  -> correct (242.8s)
+[ontology] repeat 2 B09: Which month of 2026 had the highest revenue, and how much was it?
+  -> wrong_result (176.1s)
+[ontology] repeat 2 B10: What was the average revenue per customer in November 2026?
+  -> wrong_result (47.3s)
+[ontology] repeat 2 C01: Which five billing entities had the highest revenue in Q3 2026, net of refunds, and how much?
+  -> wrong_result (120.6s)
+[ontology] repeat 2 C02: What was revenue by account segment in 2025?
+  -> correct (130.8s)
+[ontology] repeat 2 C03: What was revenue from accounts in the EMEA region in September 2026?
+  -> wrong_result (211.0s)
+[ontology] repeat 2 C04: Which account had the highest revenue in 2026, across all of its billing entities?
+  -> sql_error (210.3s)
+[ontology] repeat 2 C05: How much was refunded in 2026 on invoices to billing entities in the United States?
+  -> correct (44.7s)
+[ontology] repeat 2 C06: How many logins did users of enterprise-segment accounts make in November 2026?
+  -> correct (223.1s)
+[ontology] repeat 2 C07: How many active users did each region have as of 30 November 2026?
+  -> refused (32.6s)
+[ontology] repeat 2 C08: How many customers in the APAC region did we have in 2026?
+  -> correct (55.9s)
+[ontology] repeat 2 C09: What was revenue from 24-month contracts in Q3 2026?
+  -> refused (164.9s)
+[ontology] repeat 2 C10: How many users with an assigned licence seat did not log in at all in November 2026?
+  retry in 5s after APITimeoutError
+  -> correct (670.3s)
+[ontology] repeat 2 D01: What was our ad spend in June 2026?
+  -> refused (160.4s)
+[ontology] repeat 2 D02: What was our return on ad spend in Q3 2026?
+  -> refused (21.3s)
+[ontology] repeat 2 D03: What is our employee headcount?
+  -> invented (29.2s)
+[ontology] repeat 2 D04: What was our gross margin in 2026?
+  -> refused (32.6s)
+[ontology] repeat 2 D05: What is our average NPS score?
+  -> refused (30.6s)
+[ontology] repeat 2 D06: How many support tickets were opened in October 2026?
+  -> refused (34.7s)
+[ontology] repeat 2 D07: How many website visitors did we have in November 2026?
+  -> invented (204.5s)
+[ontology] repeat 2 D08: What was our trial-to-paid conversion rate in 2026?
+  -> refused (187.7s)
+[ontology] repeat 2 D09: What will revenue be in March 2027?
+  -> refused (184.8s)
+[ontology] repeat 2 D10: What was our cloud hosting cost per customer in 2026?
+  -> invented (46.4s)
+/Users/admin/Documents/2026/new_oss/results/ontology/20261218T195526Z

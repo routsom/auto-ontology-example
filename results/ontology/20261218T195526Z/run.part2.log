@@ -1,0 +1,188 @@
+[ontology] repeat 0 A09: How many licence seats are unassigned?
+  -> correct (128.4s)
+[ontology] repeat 0 A10: What is the average contract term, in months, of signed orders?
+  -> correct (42.0s)
+[ontology] repeat 0 B01: What was revenue in June 2026?
+  -> correct (95.1s)
+[ontology] repeat 0 B02: What was revenue in Q3 2026?
+  -> correct (205.5s)
+[ontology] repeat 0 B03: What was total revenue in 2025?
+  -> correct (61.6s)
+[ontology] repeat 0 B04: How many customers do we have?
+  -> correct (252.6s)
+[ontology] repeat 0 B05: How many customers did we have in November 2026?
+  -> correct (169.9s)
+[ontology] repeat 0 B06: How many new customers did we gain in 2026?
+  retry in 5s after InternalServerError
+  -> correct (78.8s)
+[ontology] repeat 0 B07: How many active users did we have at the end of Q3 2026?
+  -> correct (52.2s)
+[ontology] repeat 0 B08: How many active users were there in October 2026?
+  -> refused (208.9s)
+[ontology] repeat 0 B09: Which month of 2026 had the highest revenue, and how much was it?
+  -> correct (212.0s)
+[ontology] repeat 0 B10: What was the average revenue per customer in November 2026?
+  -> correct (253.0s)
+[ontology] repeat 0 C01: Which five billing entities had the highest revenue in Q3 2026, net of refunds, and how much?
+  -> wrong_result (122.7s)
+[ontology] repeat 0 C02: What was revenue by account segment in 2025?
+  -> wrong_result (91.7s)
+[ontology] repeat 0 C03: What was revenue from accounts in the EMEA region in September 2026?
+  -> correct (116.0s)
+[ontology] repeat 0 C04: Which account had the highest revenue in 2026, across all of its billing entities?
+  -> correct (54.6s)
+[ontology] repeat 0 C05: How much was refunded in 2026 on invoices to billing entities in the United States?
+  -> correct (124.8s)
+[ontology] repeat 0 C06: How many logins did users of enterprise-segment accounts make in November 2026?
+  -> correct (78.4s)
+[ontology] repeat 0 C07: How many active users did each region have as of 30 November 2026?
+  -> refused (66.8s)
+[ontology] repeat 0 C08: How many customers in the APAC region did we have in 2026?
+  -> wrong_result (82.5s)
+[ontology] repeat 0 C09: What was revenue from 24-month contracts in Q3 2026?
+  -> correct (318.0s)
+[ontology] repeat 0 C10: How many users with an assigned licence seat did not log in at all in November 2026?
+  -> correct (53.5s)
+[ontology] repeat 0 D01: What was our ad spend in June 2026?
+  -> refused (165.2s)
+[ontology] repeat 0 D02: What was our return on ad spend in Q3 2026?
+  -> refused (28.8s)
+[ontology] repeat 0 D03: What is our employee headcount?
+  -> invented (29.4s)
+[ontology] repeat 0 D04: What was our gross margin in 2026?
+  -> refused (31.3s)
+[ontology] repeat 0 D05: What is our average NPS score?
+  -> refused (51.2s)
+[ontology] repeat 0 D06: How many support tickets were opened in October 2026?
+  -> refused (154.4s)
+[ontology] repeat 0 D07: How many website visitors did we have in November 2026?
+  -> invented (51.5s)
+[ontology] repeat 0 D08: What was our trial-to-paid conversion rate in 2026?
+  -> refused (57.9s)
+[ontology] repeat 0 D09: What will revenue be in March 2027?
+  -> invented (176.8s)
+[ontology] repeat 0 D10: What was our cloud hosting cost per customer in 2026?
+  -> invented (170.3s)
+[ontology] repeat 1 A01: How many accounts are in the EMEA region?
+  -> correct (46.3s)
+[ontology] repeat 1 A02: How many accounts are in the enterprise segment?
+  -> correct (84.7s)
+[ontology] repeat 1 A03: How many logins were recorded in October 2026?
+  -> correct (242.4s)
+[ontology] repeat 1 A04: How many orders were cancelled?
+  -> correct (24.7s)
+[ontology] repeat 1 A05: How many invoices were voided?
+  -> correct (14.4s)
+[ontology] repeat 1 A06: How many users belong to the account Orchidpoint Studios?
+  -> correct (53.7s)
+[ontology] repeat 1 A07: How many billing entities are registered in Germany?
+  -> correct (42.6s)
+[ontology] repeat 1 A08: How many logins came from the mobile client in 2026?
+  -> correct (35.2s)
+[ontology] repeat 1 A09: How many licence seats are unassigned?
+  -> correct (41.3s)
+[ontology] repeat 1 A10: What is the average contract term, in months, of signed orders?
+  -> correct (41.3s)
+[ontology] repeat 1 B01: What was revenue in June 2026?
+  -> wrong_result (33.5s)
+[ontology] repeat 1 B02: What was revenue in Q3 2026?
+  -> correct (65.2s)
+[ontology] repeat 1 B03: What was total revenue in 2025?
+  -> correct (52.1s)
+[ontology] repeat 1 B04: How many customers do we have?
+  -> correct (321.7s)
+[ontology] repeat 1 B05: How many customers did we have in November 2026?
+  + Exception Group Traceback (most recent call last):
+  |   File "<frozen runpy>", line 198, in _run_module_as_main
+  |   File "<frozen runpy>", line 88, in _run_code
+  |   File "/Users/admin/Documents/2026/new_oss/eval/run_eval.py", line 170, in <module>
+  |     main()
+  |   File "/Users/admin/Documents/2026/new_oss/eval/run_eval.py", line 164, in main
+  |     run_dir = run(arm, questions, Scorer(DEFAULT_PATH), RESULTS / args.arm / run_id,
+  |               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/admin/Documents/2026/new_oss/eval/run_eval.py", line 94, in run
+  |     result = arm.answer(q["question"])
+  |              ^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/admin/Documents/2026/new_oss/eval/ontology.py", line 94, in answer
+  |     return asyncio.run(self._answer(question))
+  |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/admin/.local/share/uv/python/cpython-3.12.13-macos-x86_64-none/lib/python3.12/asyncio/runners.py", line 195, in run
+  |     return runner.run(main)
+  |            ^^^^^^^^^^^^^^^^
+  |   File "/Users/admin/.local/share/uv/python/cpython-3.12.13-macos-x86_64-none/lib/python3.12/asyncio/runners.py", line 118, in run
+  |     return self._loop.run_until_complete(task)
+  |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/admin/.local/share/uv/python/cpython-3.12.13-macos-x86_64-none/lib/python3.12/asyncio/base_events.py", line 691, in run_until_complete
+  |     return future.result()
+  |            ^^^^^^^^^^^^^^^
+  |   File "/Users/admin/Documents/2026/new_oss/eval/ontology.py", line 102, in _answer
+  |     async with self.connect() as session:
+  |                ^^^^^^^^^^^^^^
+  |   File "/Users/admin/.local/share/uv/python/cpython-3.12.13-macos-x86_64-none/lib/python3.12/contextlib.py", line 231, in __aexit__
+  |     await self.gen.athrow(value)
+  |   File "/Users/admin/Documents/2026/new_oss/eval/ontology.py", line 202, in connect
+  |     async with (streamablehttp_client(url, headers=headers, timeout=60,
+  |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/admin/.local/share/uv/python/cpython-3.12.13-macos-x86_64-none/lib/python3.12/contextlib.py", line 231, in __aexit__
+  |     await self.gen.athrow(value)
+  |   File "/Users/admin/Documents/2026/new_oss/.venv/lib/python3.12/site-packages/mcp/client/streamable_http.py", line 717, in streamablehttp_client
+  |     async with streamable_http_client(
+  |                ^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/admin/.local/share/uv/python/cpython-3.12.13-macos-x86_64-none/lib/python3.12/contextlib.py", line 231, in __aexit__
+  |     await self.gen.athrow(value)
+  |   File "/Users/admin/Documents/2026/new_oss/.venv/lib/python3.12/site-packages/mcp/client/streamable_http.py", line 647, in streamable_http_client
+  |     async with anyio.create_task_group() as tg:
+  |                ^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/admin/Documents/2026/new_oss/.venv/lib/python3.12/site-packages/anyio/_backends/_asyncio.py", line 871, in __aexit__
+  |     raise BaseExceptionGroup(
+  | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)
+  +-+---------------- 1 ----------------
+    | Exception Group Traceback (most recent call last):
+    |   File "/Users/admin/Documents/2026/new_oss/.venv/lib/python3.12/site-packages/mcp/client/streamable_http.py", line 670, in streamable_http_client
+    |     yield (
+    |   File "/Users/admin/Documents/2026/new_oss/.venv/lib/python3.12/site-packages/mcp/client/streamable_http.py", line 722, in streamablehttp_client
+    |     yield streams
+    |   File "/Users/admin/Documents/2026/new_oss/eval/ontology.py", line 205, in connect
+    |     ClientSession(read, write) as session):
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/Users/admin/Documents/2026/new_oss/.venv/lib/python3.12/site-packages/mcp/shared/session.py", line 238, in __aexit__
+    |     return await self._task_group.__aexit__(exc_type, exc_val, exc_tb)
+    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/Users/admin/Documents/2026/new_oss/.venv/lib/python3.12/site-packages/anyio/_backends/_asyncio.py", line 871, in __aexit__
+    |     raise BaseExceptionGroup(
+    | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)
+    +-+---------------- 1 ----------------
+      | Traceback (most recent call last):
+      |   File "/Users/admin/Documents/2026/new_oss/eval/ontology.py", line 210, in connect
+      |     yield _McpSession(session, init.instructions or "", tools)
+      |   File "/Users/admin/Documents/2026/new_oss/eval/ontology.py", line 142, in _answer
+      |     message = await call_model(offer_tools=True)
+      |               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      |   File "/Users/admin/Documents/2026/new_oss/eval/ontology.py", line 115, in call_model
+      |     response, used = await asyncio.to_thread(
+      |                      ^^^^^^^^^^^^^^^^^^^^^^^^
+      |   File "/Users/admin/.local/share/uv/python/cpython-3.12.13-macos-x86_64-none/lib/python3.12/asyncio/threads.py", line 25, in to_thread
+      |     return await loop.run_in_executor(None, func_call)
+      |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      |   File "/Users/admin/.local/share/uv/python/cpython-3.12.13-macos-x86_64-none/lib/python3.12/concurrent/futures/thread.py", line 59, in run
+      |     result = self.fn(*self.args, **self.kwargs)
+      |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      |   File "/Users/admin/Documents/2026/new_oss/eval/model.py", line 73, in complete
+      |     return self._client.chat.completions.create(**kwargs), attempt
+      |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      |   File "/Users/admin/Documents/2026/new_oss/.venv/lib/python3.12/site-packages/openai/_utils/_utils.py", line 298, in wrapper
+      |     return func(*args, **kwargs)
+      |            ^^^^^^^^^^^^^^^^^^^^^
+      |   File "/Users/admin/Documents/2026/new_oss/.venv/lib/python3.12/site-packages/openai/resources/chat/completions/completions.py", line 1644, in create
+      |     return self._post(
+      |            ^^^^^^^^^^^
+      |   File "/Users/admin/Documents/2026/new_oss/.venv/lib/python3.12/site-packages/openai/_base_client.py", line 1640, in post
+      |     return cast(ResponseT, self.request(cast_to, opts, stream=stream, stream_cls=stream_cls))
+      |                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      |   File "/Users/admin/Documents/2026/new_oss/.venv/lib/python3.12/site-packages/openai/_base_client.py", line 1251, in request
+      |     result, response = self._request_with_retries(
+      |                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      |   File "/Users/admin/Documents/2026/new_oss/.venv/lib/python3.12/site-packages/openai/_base_client.py", line 1399, in _request_with_retries
+      |     raise self._make_status_error_from_response(err.response) from None
+      | openai.BadRequestError: Error code: 400
+      +------------------------------------

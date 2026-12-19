@@ -1,0 +1,58 @@
+[ontology] repeat 0 A01: How many accounts are in the EMEA region?
+  -> correct (23.8s)
+[ontology] repeat 0 A02: How many accounts are in the enterprise segment?
+  -> correct (26.8s)
+[ontology] repeat 0 A03: How many logins were recorded in October 2026?
+  -> correct (111.6s)
+[ontology] repeat 0 A04: How many orders were cancelled?
+  -> correct (23.8s)
+[ontology] repeat 0 A05: How many invoices were voided?
+  -> correct (21.9s)
+[ontology] repeat 0 A06: How many users belong to the account Orchidpoint Studios?
+  -> correct (56.2s)
+[ontology] repeat 0 A07: How many billing entities are registered in Germany?
+  -> correct (12.5s)
+[ontology] repeat 0 A08: How many logins came from the mobile client in 2026?
+  -> correct (54.7s)
+[ontology] repeat 0 A09: How many licence seats are unassigned?
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/Users/admin/Documents/2026/new_oss/eval/run_eval.py", line 174, in <module>
+    main()
+  File "/Users/admin/Documents/2026/new_oss/eval/run_eval.py", line 168, in main
+    run_dir = run(arm, questions, Scorer(DEFAULT_PATH), RESULTS / args.arm / run_id,
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/admin/Documents/2026/new_oss/eval/run_eval.py", line 94, in run
+    result = arm.answer(q["question"])
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/admin/Documents/2026/new_oss/eval/ontology.py", line 94, in answer
+    return asyncio.run(self._answer(question))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/admin/.local/share/uv/python/cpython-3.12.13-macos-x86_64-none/lib/python3.12/asyncio/runners.py", line 195, in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+  File "/Users/admin/.local/share/uv/python/cpython-3.12.13-macos-x86_64-none/lib/python3.12/asyncio/runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/admin/.local/share/uv/python/cpython-3.12.13-macos-x86_64-none/lib/python3.12/asyncio/base_events.py", line 691, in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+  File "/Users/admin/Documents/2026/new_oss/eval/ontology.py", line 102, in _answer
+    async with self.connect() as session:
+               ^^^^^^^^^^^^^^
+  File "/Users/admin/.local/share/uv/python/cpython-3.12.13-macos-x86_64-none/lib/python3.12/contextlib.py", line 210, in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/admin/Documents/2026/new_oss/eval/ontology.py", line 201, in connect
+    headers = {"Authorization": f"Bearer {token()}"}
+                                          ^^^^^^^
+  File "/Users/admin/Documents/2026/new_oss/eval/run_eval.py", line 131, in token
+    return access_token(app_url, mcp_public_url, _env("AUTO_ONTOLOGY_ADMIN_EMAIL"),
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/admin/Documents/2026/new_oss/eval/mcp_auth.py", line 73, in access_token
+    client = _check(http.post("/api/auth/oauth2/register", json={
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/admin/Documents/2026/new_oss/eval/mcp_auth.py", line 42, in _check
+    raise McpAuthError(f"{step} failed: HTTP {response.status_code} {response.text[:300]}")
+eval.mcp_auth.McpAuthError: client registration failed: HTTP 429 {"message":"Too many requests. Please try again later."}
