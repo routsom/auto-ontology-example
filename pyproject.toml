@@ -4,6 +4,10 @@ version = "0.1.0"
 description = "Does a certified ontology make an agent's numbers right? A small measured example with NVIDIA Auto Ontology."
 requires-python = ">=3.11"
 license = "MIT"
+readme = "README.md"
+authors = [{ name = "Som Rout" }]
+keywords = ["text-to-sql", "semantic-layer", "ontology", "llm-evaluation", "agents", "mcp", "duckdb"]
+
 dependencies = [
     "duckdb==1.5.5",
     "httpx>=0.28.1",
@@ -11,6 +15,10 @@ dependencies = [
     "openai>=3.72.0",
     "python-dotenv>=1.2.4",
 ]
+
+[project.urls]
+Repository = "https://github.com/routsom/auto-ontology-example"
+Issues = "https://github.com/routsom/auto-ontology-example/issues"
 
 [dependency-groups]
 dev = [

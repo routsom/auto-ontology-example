@@ -1,26 +1,64 @@
 # auto-ontology-example
 
-A small, reproducible test of one question:
+[![CI](https://github.com/routsom/auto-ontology-example/actions/workflows/ci.yml/badge.svg)](https://github.com/routsom/auto-ontology-example/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue.svg)](pyproject.toml)
 
-> On the same model and the same database, does an agent that reads a
-> certified ontology answer more business questions correctly than one given
-> only the schema, and does it refuse the questions the data cannot answer?
+A small, reproducible experiment: on the same model and the same database, does
+an LLM agent that reads a **certified ontology** answer business questions
+more accurately than one given only the schema, and does it **refuse** the
+questions the data cannot answer?
 
 The ontology comes from [NVIDIA Auto Ontology](https://github.com/NVIDIA/auto-ontology)
-(Apache 2.0). This repo backs Edition 39 of "Beyond MVP: Engineering AI
-Systems at Scale". Every number published from it must come from a run saved
-in `results/`.
+(Apache 2.0). Every number below comes from a run saved in `results/`.
 
-## Status
+## Why this exists
 
-| Phase | What | State |
-| --- | --- | --- |
-| 0 | Plan: pinned version, install route, model, risks (`NOTES.md`) | done |
-| 1 | Synthetic data, certified definitions, 40 questions with gold SQL | done |
-| 2 | Eval harness and the schema-only (baseline) arm | done; run in `results/baseline/` |
-| 3 | Auto Ontology running locally, certified, and the ontology arm | done; certification in `results/certification_log.md`, run in `results/ontology/` |
-| 4 | Report (`results/REPORT.md`) | done |
-| 5 | Optional policy gate | not started |
+Text-to-SQL agents often write SQL that runs and returns the wrong number.
+"Revenue", "customer" and "active user" mean different things to Finance and
+Sales, and the schema does not say which one applies. Semantic layers and
+ontologies are meant to fix this. This repo measures whether one does, on a
+controlled example, instead of assuming it.
+
+## How it can help you
+
+- **Evaluate a semantic layer before you trust it.** A deterministic harness:
+  the agent's SQL and hand-written gold SQL run on the same DuckDB file and the
+  result sets are compared. No LLM judge.
+- **See what certifying an Auto Ontology draft involves.**
+  `results/certification_log.md` records every draft term that was kept,
+  edited or found missing, and why.
+- **Learn where ontology-backed agents still fail.** `results/failure_notes.md`
+  sorts the failures into those the layer caused, those the model caused, and
+  those the tools caused.
+- **Reuse the method.** Swap in your own model (any OpenAI-compatible
+  endpoint), your own questions, or your own definitions, then rerun both arms.
+
+## At a glance
+
+- 40 questions in 4 groups (unambiguous, definition-sensitive, cross-table,
+  unanswerable), each run 3 times per arm, with gold SQL written against
+  `data/DEFINITIONS.md`.
+- **Definitions:** with the ontology, the agent used the certified definition
+  in 18 of 30 attempts on definition-sensitive questions. Without it, it never
+  did (0 of 30).
+- **Refusals:** with the ontology, the agent *invented* answers to
+  unanswerable questions more often (10 of 30 attempts against 3 of 30). See
+  the results and limits below before quoting either number.
+
+## Quickstart
+
+Needs [uv](https://docs.astral.sh/uv/). No API key is needed for the tests.
+
+```bash
+git clone https://github.com/routsom/auto-ontology-example && cd auto-ontology-example
+make data            # build data/northwind.duckdb (seeded, deterministic)
+make test            # determinism, gold SQL, checker, scoring, agent loop, report
+make report          # rebuild results/REPORT.md from the committed runs
+```
+
+To rerun the agents, see [Reproduce](#reproduce). The baseline needs only an
+API key; the ontology arm also needs Docker.
 
 ## Results
 
@@ -236,6 +274,18 @@ services are bound to localhost (`compose.local.yml`).
   harness sign-in bug and once after an NVIDIA endpoint outage. No recorded
   answer overlapped the outage (checked against Auto Ontology's log). Details
   in `NOTES.md`.
+
+## Contributing
+
+Issues and pull requests are welcome; see [CONTRIBUTING.md](CONTRIBUTING.md).
+The main rule: no change to the questions, definitions or ontology is tuned to
+improve a score. Any such change reruns both arms and is logged in `NOTES.md`.
+To report a security issue, see [SECURITY.md](SECURITY.md).
+
+## Background
+
+This repo backs Edition 39 of "Beyond MVP: Engineering AI Systems at Scale".
+`NOTES.md` records every decision and deviation made along the way.
 
 ## License and attribution
 
