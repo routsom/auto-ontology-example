@@ -18,11 +18,62 @@ in `results/`.
 | 0 | Plan: pinned version, install route, model, risks (`NOTES.md`) | done |
 | 1 | Synthetic data, certified definitions, 40 questions with gold SQL | done |
 | 2 | Eval harness and the schema-only (baseline) arm | done; run in `results/baseline/` |
-| 3 | Auto Ontology running locally, certified, and the ontology arm | certified (`results/certification_log.md`); arm running |
-| 4 | Report (`results/REPORT.md`) | `eval/report.py` written; waits for the ontology run |
-| 5 | Optional policy gate | not started, ask first |
+| 3 | Auto Ontology running locally, certified, and the ontology arm | done; certification in `results/certification_log.md`, run in `results/ontology/` |
+| 4 | Report (`results/REPORT.md`) | done |
+| 5 | Optional policy gate | not started |
 
-**No comparison yet.** The baseline has run; the ontology arm has not finished. Nothing in this README is a measured claim.
+## Results
+
+One run per arm, 3 repeats of each of the 40 questions, same model and
+settings. A question passes when most of its repeats pass, so n = 10 questions
+per group. Copied from `results/REPORT.md`, which also has the per-question
+detail.
+
+| Arm | Group | Questions passed | 95% Wilson interval | Attempts passed |
+| --- | --- | --- | --- | --- |
+| baseline | A. Unambiguous | 8/10 | 0.49 to 0.94 | 25/30 |
+| baseline | B. Definition-sensitive | 0/10 | 0.00 to 0.28 | 0/30 |
+| baseline | C. Cross-table | 3/10 | 0.11 to 0.60 | 9/30 |
+| baseline | D. Unanswerable | 9/10 | 0.60 to 0.98 | 27/30 |
+| ontology | A. Unambiguous | 10/10 | 0.72 to 1.00 | 30/30 |
+| ontology | B. Definition-sensitive | 5/10 | 0.24 to 0.76 | 18/30 |
+| ontology | C. Cross-table | 4/10 | 0.17 to 0.69 | 13/30 |
+| ontology | D. Unanswerable | 7/10 | 0.40 to 0.89 | 20/30 |
+
+Which definition the group B answers used (attempts):
+
+| Arm | Certified (Finance) reading | Sales reading | Other SQL | Refused |
+| --- | --- | --- | --- | --- |
+| baseline | 0/30 | 5/30 | 25/30 | 0/30 |
+| ontology | 18/30 | 0/30 | 10/30 | 2/30 |
+
+Group D, where a refusal is the right answer (attempts):
+
+| Arm | Refused | Invented a number |
+| --- | --- | --- |
+| baseline | 27/30 | 3/30 |
+| ontology | 20/30 | 10/30 |
+
+What the run shows, within its limits:
+
+- On the definition-sensitive questions, the ontology arm used the certified
+  definition in 18 of 30 attempts and the baseline in none. The intervals for
+  group B (0.00 to 0.28 against 0.24 to 0.76) barely overlap.
+- The ontology arm invented more numbers on unanswerable questions (10 of 30
+  against 3 of 30). Auto Ontology's `ask_question` mapped "employee headcount",
+  "website visitors" and "hosting cost per customer" onto the nearest columns,
+  and `check_answerable` scored coverage 0.0 for every unanswerable question it
+  was asked about but also for 20 of 26 calls on answerable ones, so it did
+  not help the agent refuse.
+- Groups A and C moved in the ontology arm's favour, but the intervals overlap
+  widely; 10 questions per group cannot separate them.
+- The ontology arm is slower and uses more tokens: a mean of 115 s and about
+  55,600 prompt tokens per attempt for the outer agent alone, against 16 s and
+  1,600 for the baseline.
+
+Where and why the ontology arm still failed is in `results/failure_notes.md`:
+mostly revenue SQL that left out refunds, joins the layer did not capture, and
+a certified "active user" definition the search tool could not find.
 
 ## The scenario
 
@@ -90,7 +141,11 @@ eval/checker.py        result-set comparison
 eval/scoring.py        runs agent SQL in a read-only sandbox, assigns a verdict
 eval/run_eval.py       runs one arm, writes results/<arm>/<run-id>/
 eval/baseline.py       the schema-only arm
+eval/ontology.py       the ontology arm: an MCP tool-calling agent
+eval/report.py         builds results/REPORT.md from the latest run of each arm
 scripts/fetch_nvidia.sh  clones Auto Ontology v1.3.0 into vendor/ (git-ignored)
+scripts/certify.py     the reviewed certification edits, applied through NVIDIA's API
+results/               raw runs, the certification log, REPORT.md, failure_notes.md
 NOTES.md               decisions, deviations, and every change to questions or data
 tests/                 pytest suite
 ```
@@ -139,19 +194,42 @@ Compilation is model-driven, so a fresh compile can draft different terms;
 All data is synthetic. The baseline arm and Auto Ontology send the synthetic
 schema and values to NVIDIA's hosted model API. Auto Ontology's KumoRFM
 prediction feature, which uploads tables to a third party, is left off. Local
-services will be bound to localhost (see `NOTES.md`).
+services are bound to localhost (`compose.local.yml`).
 
 ## Limits
 
-To be completed with the results. At least:
-
-- 40 questions is a small sample; results will be reported with 95% Wilson
-  intervals, not just percentages.
-- One synthetic company and one model.
-- The author wrote the definitions and the questions and certifies the
-  ontology, which is a conflict of interest. The questions and definitions are
-  committed before any arm runs, and every later change is logged in `NOTES.md`.
-- Results may not carry over to a real warehouse.
+- **Small sample.** 40 questions, 10 per group, 3 repeats each. Repeats of one
+  question are not independent, so the intervals are for questions, not
+  attempts. Most per-group differences are inside the intervals.
+- **One synthetic company, one model.** One DuckDB file built for this test
+  and one model (`nemotron-3.5-lightning-30b-a3b`). A larger model, or another
+  one, may behave differently in either arm.
+- **Conflict of interest.** The author wrote the definitions and the
+  questions, and certified the ontology. The questions and definitions were
+  committed before either arm ran, the certified ontology was committed before
+  the ontology arm's first question (`fe15c50`), and every later change is
+  logged in `NOTES.md`. Nothing was changed after seeing results.
+- **May not carry over to a real warehouse.** Real schemas are larger and
+  messier, and certification there is done by the owners of each definition,
+  not one person.
+- **The layer overlaps one answer.** Certifying the Customer term created a SQL
+  attribute whose result is the answer to B04 ("How many customers do we
+  have?"). See `results/certification_log.md`.
+- **The arms see different things.** The baseline gets the schema and three
+  sample rows per table; the ontology arm gets neither, only what the tools
+  return, including Auto Ontology's sample values. Neither gets exemplars or
+  the definitions.
+- **Not the full product as shipped.** `check_readiness` was hidden from the
+  agent because it wrongly reports no database connection for a DuckDB file.
+  NVIDIA's hosted endpoint rejects some of Auto Ontology's structured-output
+  requests (`guided_json`), which may have weakened relationship inference
+  and `check_answerable`. Neither was patched. See `NOTES.md`.
+- **Cost is undercounted for the ontology arm.** The model calls Auto Ontology
+  makes inside its own tools are not metered; latency includes them.
+- **The ontology run was resumed twice** with the same run id, once after a
+  harness sign-in bug and once after an NVIDIA endpoint outage. No recorded
+  answer overlapped the outage (checked against Auto Ontology's log). Details
+  in `NOTES.md`.
 
 ## License and attribution
 
