@@ -6,8 +6,8 @@ Working notes for the auto-ontology-example. Decisions, deviations from
 ## Pinned version
 
 | What | Value |
-|---|---|
-| Repo | https://github.com/NVIDIA/auto-ontology (Apache 2.0) |
+| --- | --- |
+| Repo | <https://github.com/NVIDIA/auto-ontology> (Apache 2.0) |
 | Tag | `v1.3.0` (lightweight tag) |
 | Commit | `25318762ed36b717b4d87a6826e09ea42fccef3f` |
 | Release published | 2026-11-24T14:56:31Z ("Auto Ontology 1.3.0") |
