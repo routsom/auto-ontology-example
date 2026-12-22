@@ -275,6 +275,16 @@ services are bound to localhost (`compose.local.yml`).
   answer overlapped the outage (checked against Auto Ontology's log). Details
   in `NOTES.md`.
 
+## Not included: a policy gate
+
+`CLAUDE.md` lists an optional fifth phase: a deterministic policy gate
+(`routsom/portcullis`) in front of the agent's MCP tool calls. A fit check
+against the live stack showed it cannot work with Auto Ontology's MCP server
+as both stand: portcullis does not forward an upstream `Authorization` header
+or the `Mcp-Session-Id` header, and Auto Ontology accepts only per-user OAuth
+tokens, so every relayed call gets a 401. The gate's own policy and audit log
+worked. Details in `NOTES.md`.
+
 ## Contributing
 
 Issues and pull requests are welcome; see [CONTRIBUTING.md](CONTRIBUTING.md).

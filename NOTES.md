@@ -305,3 +305,31 @@ which disables the predictive branch at startup.
   - `eval/report.py` handles an empty group (a partial run).
   - Documentation: the README states the ontology arm's extra prompt text, and
     the certification log records that "Active users" uses `current_date`.
+- 2026-12-22: Phase 5 (optional gate) fit check. **Skipped: portcullis does not
+  fit cleanly in front of Auto Ontology's MCP server.**
+  - Tested `routsom/portcullis` at commit
+    `65693ac26b6169c3a6f1de424933b432c619deb6` (2026-09-12; the repo has no
+    release tags), built on the host, bound to `127.0.0.1:8080`, upstream
+    `http://localhost:3003/mcp`, one bearer-token principal, a two-rule policy
+    and the audit log on. Not committed; the probe ran against the live stack.
+  - Control: direct to the MCP server with an Auto Ontology OAuth token,
+    `initialize` and `tools/list` return 200.
+  - Through portcullis, the gateway authenticated the agent, allowed and
+    relayed `initialize`, and Auto Ontology answered **401 Unauthorized**
+    (its own log shows it). Presenting the Auto Ontology token to portcullis
+    instead gets portcullis's own 401: it accepts only its configured tokens.
+  - Cause, in the code: `UpstreamPool::forward` (`crates/pc-edge/src/upstream.rs`)
+    sends only `Content-Type` and `Accept` upstream. There is no way to attach
+    or forward an upstream `Authorization` header, and Auto Ontology accepts
+    only per-user OAuth tokens with no static token (see "How the eval reaches
+    the ontology"). It also does not relay `Mcp-Session-Id` in either
+    direction, which a stateful Streamable HTTP server like this one needs
+    after `initialize`. Either gap alone blocks the setup.
+  - What did work: a policy rule denied `tools/call describe_table` with 403
+    before any upstream call, and both the allowed and the denied decision were
+    written to the hash-chained audit log. So the policy gate itself behaves as
+    documented; it just cannot reach this upstream.
+  - Making it fit would mean changing portcullis (upstream credential injection
+    from its broker, session-id relay) or putting an unauthenticated proxy
+    between the two, which would undo ground rule 6. Neither belongs in this
+    repo, so the phase is skipped as `CLAUDE.md` allows. No eval result changes.
