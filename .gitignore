@@ -20,5 +20,7 @@ __pycache__/
 data/northwind.duckdb
 data/*.duckdb.wal
 
-# MCP server log from scripts/with_mcp.sh (local diagnostics only)
+# MCP server log from scripts/with_mcp.sh and the gate's audit log from
+# scripts/with_gate.sh (local diagnostics only)
 results/mcp_server.log
+results/gate_audit.jsonl

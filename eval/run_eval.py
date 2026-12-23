@@ -32,6 +32,8 @@ from eval.scoring import Scorer
 ROOT = Path(__file__).parents[1]
 RESULTS = ROOT / "results"
 NVIDIA_PIN = "v1.3.0 (25318762ed36b717b4d87a6826e09ea42fccef3f)"
+# The optional policy gate (scripts/fetch_portcullis.sh, gate/portcullis.toml).
+GATE_PIN = "routsom/portcullis 052e8b85f34a51cf987cf69b75287cdb5bd54671"
 # check_readiness counts only UI-managed connections, and DuckDB can only be
 # connected through CONNECTION_STRINGS, so it reports "no database connection"
 # for this deployment although SQL executes (NOTES.md). It is hidden from the
@@ -124,12 +126,19 @@ def _make_arm(name: str, db_path: Path) -> Arm:
         from eval.mcp_auth import McpAuth
         from eval.ontology import OntologyArm, mcp_connector
 
-        mcp_public_url = _env("AUTO_ONTOLOGY_MCP_PUBLIC_URL")
-        auth = McpAuth(_env("APP_URL"), mcp_public_url, _env("AUTO_ONTOLOGY_ADMIN_EMAIL"),
-                       _env("AUTO_ONTOLOGY_ADMIN_PASSWORD"))
-        return OntologyArm(model, mcp_connector(mcp_public_url.rstrip("/") + "/mcp", auth.token),
-                           describe_extra={"auto_ontology": NVIDIA_PIN,
-                                           "mcp_url": mcp_public_url.rstrip("/") + "/mcp"},
+        extra: dict[str, str] = {"auto_ontology": NVIDIA_PIN}
+        gate_url = os.environ.get("MCP_GATE_URL")
+        if gate_url:  # through the policy gate, which holds the Auto Ontology credential
+            gate_token = _env("PORTCULLIS_TOKEN_AGENT")
+            connect = mcp_connector(gate_url, lambda: gate_token)
+            extra |= {"mcp_url": gate_url, "gate": f"{GATE_PIN}, gate/portcullis.toml"}
+        else:
+            mcp_public_url = _env("AUTO_ONTOLOGY_MCP_PUBLIC_URL")
+            auth = McpAuth(_env("APP_URL"), mcp_public_url, _env("AUTO_ONTOLOGY_ADMIN_EMAIL"),
+                           _env("AUTO_ONTOLOGY_ADMIN_PASSWORD"))
+            extra["mcp_url"] = mcp_public_url.rstrip("/") + "/mcp"
+            connect = mcp_connector(extra["mcp_url"], auth.token)
+        return OntologyArm(model, connect, describe_extra=extra,
                            exclude_tools=frozenset({"check_readiness"}),
                            context_note=READINESS_NOTE)
     raise SystemExit(f"unknown arm {name!r}")
@@ -161,7 +170,10 @@ def main() -> None:
         arm = _make_arm(args.arm, DEFAULT_PATH)
     except RuntimeError as exc:  # missing configuration
         raise SystemExit(f"error: {exc}") from None
-    run_dir = run(arm, questions, Scorer(DEFAULT_PATH), RESULTS / args.arm / run_id,
+    # Gated runs are kept apart, so `make report` keeps using the recorded runs.
+    results_name = (f"{args.arm}-gated" if args.arm == "ontology"
+                    and os.environ.get("MCP_GATE_URL") else args.arm)
+    run_dir = run(arm, questions, Scorer(DEFAULT_PATH), RESULTS / results_name / run_id,
                   repeats=args.repeats)
     print(run_dir)
 

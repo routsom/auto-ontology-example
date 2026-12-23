@@ -1,0 +1,62 @@
+# The policy gate's edge (routsom/portcullis), in front of Auto Ontology's MCP
+# server. Started by scripts/with_gate.sh, which generates the keys named below
+# for each run. The edge holds no Auto Ontology credential: the broker started
+# next to it (see gate/credential.py) owns the OAuth refresh token.
+
+[server.http]
+bind = "127.0.0.1:8080"
+path = "/mcp"
+allowed_origins = ["http://127.0.0.1:8080"]
+allowed_hosts = ["127.0.0.1:8080", "localhost:8080"]
+
+# The ontology agent is the only principal. It authenticates to the gate with a
+# per-run bearer token, not with an Auto Ontology token.
+[[auth.tokens]]
+token_env = "PORTCULLIS_TOKEN_AGENT"
+principal = "ontology-agent"
+tenant = "default"
+upstream = "auto-ontology"
+roles = ["ontology-agent"]
+
+[session]
+secret_env = "PORTCULLIS_SESSION_SECRET"
+
+[[upstream]]
+name = "auto-ontology"
+brokered = true
+
+[broker]
+url = "http://127.0.0.1:8090"
+key_env = "PORTCULLIS_BROKER_KEY"
+
+# Fail closed: a call is relayed only if a rule allows it.
+[policy]
+cache_capacity = 1024
+
+[[policy.rules]]
+id = "mcp-protocol"
+effect = "allow"
+matcher = { roles_any = ["ontology-agent"], capabilities = [
+  "initialize", "notifications/initialized", "notifications/cancelled",
+  "ping", "tools/list",
+] }
+
+# The tools the eval offers the agent. check_readiness is left out on purpose
+# (eval/run_eval.py explains why), as is any tool a later server version adds.
+[[policy.rules]]
+id = "ontology-read-tools"
+effect = "allow"
+matcher = { roles_any = ["ontology-agent"], capabilities = [
+  "search_terms", "get_term", "get_term_columns", "get_term_sql_attributes",
+  "get_sql_attribute", "describe_table", "check_answerable", "ask_question",
+] }
+
+[[policy.rules]]
+id = "not-allowlisted"
+effect = "deny"
+reason = "not on the ontology agent's allowlist"
+matcher = { capabilities = ["*"] }
+
+# Hash-chained decision log; local diagnostics, git-ignored.
+[audit]
+path = "results/gate_audit.jsonl"
