@@ -182,6 +182,9 @@ eval/baseline.py       the schema-only arm
 eval/ontology.py       the ontology arm: an MCP tool-calling agent
 eval/report.py         builds results/REPORT.md from the latest run of each arm
 scripts/fetch_nvidia.sh  clones Auto Ontology v1.3.0 into vendor/ (git-ignored)
+scripts/fetch_portcullis.sh  clones and builds the optional policy gate
+scripts/with_gate.sh   runs a command with the gate in front of the MCP server
+gate/                  the gate's policy, broker credential step, and demo
 scripts/certify.py     the reviewed certification edits, applied through NVIDIA's API
 results/               raw runs, the certification log, REPORT.md, failure_notes.md
 NOTES.md               decisions, deviations, and every change to questions or data
@@ -228,6 +231,9 @@ Compilation is model-driven, so a fresh compile can draft different terms;
 - Model: `nvidia/nemotron-3.5-lightning-30b-a3b` on build.nvidia.com,
   temperature 0, for both arms and inside Auto Ontology.
 - DuckDB 1.5.5 (the version in the Auto Ontology image). Python 3.12.
+- Optional policy gate: `routsom/portcullis` commit
+  `052e8b85f34a51cf987cf69b75287cdb5bd54671` (2026-12-23; no release tags).
+  Fetched and built by `scripts/fetch_portcullis.sh`, never committed.
 
 ## Data and privacy
 
@@ -275,15 +281,47 @@ services are bound to localhost (`compose.local.yml`).
   answer overlapped the outage (checked against Auto Ontology's log). Details
   in `NOTES.md`.
 
-## Not included: a policy gate
+## Optional: a policy gate
 
-`CLAUDE.md` lists an optional fifth phase: a deterministic policy gate
-(`routsom/portcullis`) in front of the agent's MCP tool calls. A fit check
-against the live stack showed it cannot work with Auto Ontology's MCP server
-as both stand: portcullis does not forward an upstream `Authorization` header
-or the `Mcp-Session-Id` header, and Auto Ontology accepts only per-user OAuth
-tokens, so every relayed call gets a 401. The gate's own policy and audit log
-worked. Details in `NOTES.md`.
+The ontology arm can run with a deterministic policy gate,
+[portcullis](https://github.com/routsom/portcullis), in front of its MCP tool
+calls, so the model is not the only thing deciding which tools run. It is off
+by default and does not change the results above.
+
+```text
+agent ──(gate token)──> portcullis edge ──> portcullis broker ──(OAuth)──> Auto Ontology MCP
+                         policy, audit       holds the refresh token
+```
+
+- The policy (`gate/portcullis.toml`) is an allowlist: the MCP handshake and
+  the eight tools the eval offers. Anything else, including `check_readiness`
+  and any tool a later server version adds, is refused before it reaches
+  Auto Ontology. The agent sees a JSON-RPC error (`-32001 denied by policy`)
+  and keeps its session.
+- Every decision goes to a hash-chained audit log,
+  `results/gate_audit.jsonl` (git-ignored).
+- The agent never holds an Auto Ontology credential. It authenticates to the
+  gate with a per-run token. The broker, a separate process, holds the OAuth
+  refresh token in an encrypted store and stores each rotated one.
+- All of it binds to 127.0.0.1. `scripts/with_gate.sh` generates every key per
+  run and deletes them on exit.
+
+```bash
+make gate        # fetch and build portcullis at the pinned commit (needs Rust)
+make gate-demo   # one allowed and one refused tool call, and their audit entries
+GATE=1 make eval-ontology ARGS="--only B01,D01"   # the agent through the gate
+```
+
+Gated runs are written to `results/ontology-gated/`, so `make report` ignores
+them. One is recorded there: B01 and D01 through the gate (n=1 each). Both
+passed, and the gate allowed all 15 of the agent's tool calls. It refused
+none, because the eval already hides `check_readiness` from the model; the
+gate enforces the same rule outside the agent's process.
+
+portcullis is a young project. Its own docs say it needs an independent
+security review before production use, and its sandbox (not used here) is
+Linux-only. The edge-to-broker link is loopback HTTP with a shared key, not
+mTLS.
 
 ## Contributing
 

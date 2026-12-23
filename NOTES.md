@@ -333,3 +333,36 @@ which disables the predictive branch at startup.
     from its broker, session-id relay) or putting an unauthenticated proxy
     between the two, which would undo ground rule 6. Neither belongs in this
     repo, so the phase is skipped as `CLAUDE.md` allows. No eval result changes.
+- 2026-12-23: Phase 5 done after all. The two gaps were fixed in portcullis
+  itself, not here (routsom/portcullis PR #1, merged as
+  `052e8b85f34a51cf987cf69b75287cdb5bd54671`):
+  - A broker process now sits in the upstream path for upstreams that need a
+    credential. It holds an OAuth refresh token, exchanges it for access
+    tokens, and stores each rotated refresh token. Auto Ontology rotates on
+    every refresh (checked live), so the stored copy must be kept current.
+  - The upstream's `Mcp-Session-Id` is carried inside the gate's signed
+    session token.
+  - A refused tool call now gets a JSON-RPC error instead of HTTP 403. Live,
+    the 403 made the MCP Python SDK end the whole session, so the agent could
+    not see or act on the refusal.
+  - This repo: `scripts/fetch_portcullis.sh` (pinned build),
+    `scripts/with_gate.sh` (per-run keys in a private temp dir, deleted on
+    exit), `gate/` (allowlist policy, credential step, demo),
+    `McpAuth.refresh_credential()` (a client registered for the refresh grant),
+    and `MCP_GATE_URL` support in `eval/run_eval.py`. Gated runs go to
+    `results/ontology-gated/` so the report keeps using the recorded runs.
+  - The policy allowlists the protocol methods and the eight tools the eval
+    offers. Allowlisting rather than denying `check_readiness` alone means a
+    tool added by a later server version is refused until someone reviews it.
+  - `make gate-demo`: `search_terms` was answered, `check_readiness` was
+    refused with `-32001`, and `tools/list` on the same session still worked.
+    The audit log recorded each decision.
+  - `GATE=1 make eval-ontology ARGS="--only B01,D01 --run-id gate-smoke"`:
+    B01 correct (785 s), D01 refused (68 s), n=1 each. The gate allowed all
+    15 tool calls (search_terms 7, ask_question 4, get_term_columns 2,
+    get_term_sql_attributes 1, check_answerable 1) and both handshakes. One
+    gated sample says nothing about accuracy. In the recorded runs B01 is
+    correct in 1 of 3 repeats. The point is that the agent works unchanged
+    behind the gate.
+  - Not used: portcullis's Linux sandbox, its tool-poisoning scanner, and
+    rate limits. The eval's own 12-call budget still applies.
