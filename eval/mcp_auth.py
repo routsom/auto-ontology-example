@@ -93,11 +93,12 @@ class McpAuth:
     def _sign_in(self) -> None:
         _send(self._http, "sign-in", "POST", "/api/auth/sign-in/email", json=self._credentials)
 
-    def _register(self) -> str:
+    def _register(self, name: str = "auto-ontology-example eval",
+                  grant_types: tuple[str, ...] = ("authorization_code",)) -> str:
         client = _send(self._http, "client registration", "POST", "/api/auth/oauth2/register",
-                       json={"client_name": "auto-ontology-example eval",
+                       json={"client_name": name,
                              "redirect_uris": [REDIRECT_URI],
-                             "grant_types": ["authorization_code"],
+                             "grant_types": list(grant_types),
                              "response_types": ["code"],
                              "token_endpoint_auth_method": "none"}).json()
         return client["client_id"]
@@ -107,12 +108,27 @@ class McpAuth:
             self._sign_in()
             self._client_id = self._register()
         try:
-            return self._grant(self._client_id)
+            return self._grant(self._client_id)["access_token"]
         except McpAuthError:  # e.g. the session expired during a long run
             self._sign_in()
-            return self._grant(self._client_id)
+            return self._grant(self._client_id)["access_token"]
 
-    def _grant(self, client_id: str) -> str:
+    def refresh_credential(self) -> tuple[str, str]:
+        """Register a client allowed to refresh, and return (client_id, refresh_token).
+
+        For the policy gate's credential broker (gate/), which holds the refresh
+        token and exchanges it for access tokens itself. Auto Ontology rotates
+        the refresh token on every use, so the broker stores each new one.
+        """
+        self._sign_in()
+        client_id = self._register("auto-ontology-example gate broker",
+                                   ("authorization_code", "refresh_token"))
+        refresh_token = self._grant(client_id).get("refresh_token")
+        if not refresh_token:
+            raise McpAuthError("no refresh token came back; is offline_access allowed?")
+        return client_id, refresh_token
+
+    def _grant(self, client_id: str) -> dict[str, Any]:
         http = self._http
         verifier, challenge = _pkce()
         state = secrets.token_urlsafe(16)
@@ -135,4 +151,4 @@ class McpAuth:
             "grant_type": "authorization_code", "code": code, "redirect_uri": REDIRECT_URI,
             "client_id": client_id, "code_verifier": verifier, "resource": self.resource,
         }).json()
-        return token["access_token"]
+        return token
